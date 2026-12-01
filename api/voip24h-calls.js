@@ -110,20 +110,44 @@ async function r2Fetch(method, body, objectKey) {
 }
 
 
-async function saveCacheToR2(data) {
+async function saveCacheToR2(data, env) {
   try {
     data.syncedAt = new Date().toISOString();
-    await r2Fetch("PUT", JSON.stringify(data));
+    const jsonStr = JSON.stringify(data);
+    if (env && env.DYLAN && typeof env.DYLAN.put === "function") {
+      await env.DYLAN.put(R2_CACHE_KEY, jsonStr, {
+        httpMetadata: { contentType: "application/json; charset=utf-8" }
+      });
+    } else {
+      await r2Fetch("PUT", jsonStr);
+    }
+    globalThis.__VOIP_RAM_CACHE__ = { data, ts: Date.now() };
   } catch (err) {
     console.error("saveCacheToR2 error:", err.message);
   }
 }
 
-async function getCacheFromR2() {
+async function getCacheFromR2(env) {
   try {
-    const res = await r2Fetch("GET");
-    if (res.statusCode === 200 && res.body) {
-      return JSON.parse(res.body);
+    const mem = globalThis.__VOIP_RAM_CACHE__;
+    if (mem && mem.data && (Date.now() - mem.ts < 15000)) {
+      return mem.data;
+    }
+    let parsed = null;
+    if (env && env.DYLAN && typeof env.DYLAN.get === "function") {
+      const obj = await env.DYLAN.get(R2_CACHE_KEY);
+      if (obj) {
+        parsed = JSON.parse(await obj.text());
+      }
+    } else {
+      const res = await r2Fetch("GET");
+      if (res.statusCode === 200 && res.body) {
+        parsed = JSON.parse(res.body);
+      }
+    }
+    if (parsed) {
+      globalThis.__VOIP_RAM_CACHE__ = { data: parsed, ts: Date.now() };
+      return parsed;
     }
   } catch (err) {
     console.error("getCacheFromR2 error:", err.message);
@@ -214,11 +238,22 @@ async function getVoipSession(forceRefresh = false) {
   }
 }
 
-function getCurrentMonthFormatted() {
-  const now = new Date();
+function getVietnamNow(ts = Date.now()) {
+  return new Date(Number(ts) + 7 * 3600 * 1000);
+}
+
+function getVnDateIso(ts = Date.now()) {
+  const vn = getVietnamNow(ts);
+  if (isNaN(vn.getTime())) return "";
   const pad = n => String(n).padStart(2, "0");
-  const startStr = `01-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
-  const endStr = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
+  return `${vn.getUTCFullYear()}-${pad(vn.getUTCMonth() + 1)}-${pad(vn.getUTCDate())}`;
+}
+
+function getCurrentMonthFormatted() {
+  const vn = getVietnamNow();
+  const pad = n => String(n).padStart(2, "0");
+  const startStr = `01-${pad(vn.getUTCMonth() + 1)}-${vn.getUTCFullYear()}`;
+  const endStr = `${pad(vn.getUTCDate())}-${pad(vn.getUTCMonth() + 1)}-${vn.getUTCFullYear()}`;
   return {
     date_start: `${startStr} 00:00:00`,
     date_end: `${endStr} 23:59:59`
@@ -226,9 +261,9 @@ function getCurrentMonthFormatted() {
 }
 
 function getTodayFormatted() {
-  const now = new Date();
+  const vn = getVietnamNow();
   const pad = n => String(n).padStart(2, "0");
-  const dStr = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
+  const dStr = `${pad(vn.getUTCDate())}-${pad(vn.getUTCMonth() + 1)}-${vn.getUTCFullYear()}`;
   return {
     date_start: `${dStr} 00:00:00`,
     date_end: `${dStr} 23:59:59`
@@ -370,12 +405,30 @@ module.exports = async function handler(req, res) {
   }
 
   // ── FETCH action (default) ─────────────────────────────────────────────────
-  const shouldSyncLive = Boolean(payload.sync === "1" || payload.sync === true || payload.force_live || action === "sync");
+  const env = req.env || null;
+  const explicitSyncLive = Boolean(payload.sync === "1" || payload.sync === true || payload.force_live || action === "sync");
+  let autoRolloverSync = false;
+  let preloadedCache = null;
 
-  // Nếu không có yêu cầu đồng bộ mới (hoặc đang chạy trên Vercel không có IP VN):
-  // BẮT BUỘC chỉ đọc trực tiếp từ cache Cloudflare R2, tuyệt đối không tự động cào live tổng đài
+  // Nếu là đọc cache thông thường (!explicitSyncLive): kiểm tra R2 trước.
+  // Tự động đồng bộ 1 lần nếu cache R2 chưa có hoặc đã cũ từ ngày hôm trước / tháng trước!
+  if (!explicitSyncLive || isVercel) {
+    preloadedCache = await getCacheFromR2(env);
+    const vnToday = getVnDateIso();
+    const cachedVnDate = preloadedCache && preloadedCache.syncedAt ? getVnDateIso(new Date(preloadedCache.syncedAt).getTime()) : "";
+    const isCacheFromPrevDay = !preloadedCache || !cachedVnDate || cachedVnDate !== vnToday;
+    const rolloverCooldownOk = (Date.now() - (globalThis.__VOIP_AUTO_ROLLOVER_AT__ || 0)) > 120000;
+
+    if (!isVercel && !explicitSyncLive && isCacheFromPrevDay && rolloverCooldownOk) {
+      globalThis.__VOIP_AUTO_ROLLOVER_AT__ = Date.now();
+      autoRolloverSync = true; // Làm mới 1 lần cho ngày/tháng mới
+    }
+  }
+
+  const shouldSyncLive = explicitSyncLive || autoRolloverSync;
+
   if (!shouldSyncLive || isVercel) {
-    const cachedData = await getCacheFromR2();
+    const cachedData = preloadedCache || await getCacheFromR2(env);
     if (cachedData && cachedData.calls) {
       let retCalls = cachedData.calls;
       if (did && did !== "all") {
@@ -427,12 +480,18 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    const isEndingToday = date_end === defaultDates.date_end;
+    const syncDateStart = (autoRolloverSync || (isEndingToday && !date_start.startsWith("01-")))
+      ? defaultDates.date_start
+      : date_start;
+    const syncDateEnd = autoRolloverSync ? defaultDates.date_end : (date_end || defaultDates.date_end);
+
     let jar = await getVoipSession();
-    let data = await fetchCallList(jar, { date_start, date_end, did, ...payload });
+    let data = await fetchCallList(jar, { date_start: syncDateStart, date_end: syncDateEnd, did, ...payload });
 
     if (!data || !data.data) {
       jar = await getVoipSession(true);
-      data = await fetchCallList(jar, { date_start, date_end, did, ...payload });
+      data = await fetchCallList(jar, { date_start: syncDateStart, date_end: syncDateEnd, did, ...payload });
     }
 
     if (data && data.data) {
@@ -484,24 +543,26 @@ module.exports = async function handler(req, res) {
         recordsTotal: data.recordsTotal || calls.length,
         recordsFiltered: data.recordsFiltered || calls.length,
         stats: { total: calls.length, answered, missed, busy, noAnswer, failed, inbound, outbound },
-        filter: { date_start, date_end, did },
+        filter: { date_start: syncDateStart, date_end: syncDateEnd, did },
         syncedAt: new Date().toISOString(),
         calls
       };
 
-      // Save to Cloudflare R2 cache so Vercel can always read it
-      await saveCacheToR2(responsePayload);
+      // Chỉ lưu đè cache tháng chung trên R2 khi truy vấn từ đầu tháng đến hôm nay & lấy tất cả đầu số
+      if ((did === "all" || !did) && syncDateStart === defaultDates.date_start && syncDateEnd === defaultDates.date_end) {
+        await saveCacheToR2(responsePayload, env);
+      }
 
       return res.status(200).json(responsePayload);
     }
   } catch (liveErr) {
-    console.warn("Voip24h live fetch failed (likely blocked IP outside VN):", liveErr.message);
+    console.warn("Voip24h live fetch failed:", liveErr.message);
   }
 
   // ── FALLBACK TO R2 CACHE ───────────────────────────────────────────────────
   // When running on foreign cloud (Vercel) where Voip24h blocks incoming connections,
   // load the latest synced data from Cloudflare R2!
-  const cachedData = await getCacheFromR2();
+  const cachedData = preloadedCache || await getCacheFromR2(env);
   if (cachedData && cachedData.calls) {
     let retCalls = cachedData.calls;
     if (did && did !== "all") {

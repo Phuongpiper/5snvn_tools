@@ -4575,7 +4575,7 @@
                     <i class="fa-solid fa-sliders"></i> Tùy chọn luồng đồng bộ
                   </div>
                   <div style="font-size:11.5px; color:#64748b; margin-top:2px;">
-                    Ưu tiên kết nối máy nội bộ để lấy trực tiếp từ tổng đài.
+                    Kết nối trực tiếp qua máy chủ đám mây để lấy dữ liệu tổng đài nhanh chóng.
                   </div>
                 </div>
 
@@ -4589,13 +4589,13 @@
                   <div style="flex:1;">
                     <div
                       style="font-size:12.5px; font-weight:700; color:#1e293b; display:flex; align-items:center; justify-content:space-between;">
-                      <span>Tự động (2 luồng)</span>
+                      <span>Tự động (Đám mây)</span>
                       <span
                         style="font-size:10px; background:#dbeafe; color:#1e40af; padding:1px 6px; border-radius:8px; font-weight:700;">Khuyên
                         dùng</span>
                     </div>
                     <div style="font-size:11px; color:#64748b; margin-top:1px; line-height:1.35;">
-                      Ưu tiên kết nối <strong>Nội bộ</strong> ➔ Tự động chuyển sang <strong>Đám mây</strong>
+                      Đồng bộ trực tiếp qua máy chủ <strong>Cloudflare</strong> (không cần bật server nội bộ)
                     </div>
                   </div>
                 </button>
@@ -4613,16 +4613,16 @@
                       <span>Luồng Local (Nội bộ)</span>
                       <span id="voipLocalStatusBadge"
                         style="font-size:10px; background:#f1f5f9; color:#64748b; padding:1px 6px; border-radius:8px; font-weight:700;">
-                        <i class="fa-solid fa-spinner fa-spin"></i> Kiểm tra...
+                        Tuỳ chọn nội bộ
                       </span>
                     </div>
                     <div style="font-size:11px; color:#64748b; margin-top:1px; line-height:1.35;">
-                      Lấy trực tiếp từ tổng đài qua máy nội bộ &amp; lưu lên hệ thống
+                      Lấy qua server nội bộ (<code>localhost:3000</code>) nếu chạy trên máy riêng
                     </div>
                   </div>
                 </button>
 
-                <!-- Tùy chọn 3: Luồng Vercel Cloud -->
+                <!-- Tùy chọn 3: Luồng Cache R2 -->
                 <button type="button" class="voip-sync-menu-item" id="optVoipSyncVercel"
                   onclick="triggerVoipSyncFlow('vercel')">
                   <div
@@ -4638,7 +4638,7 @@
                         mây</span>
                     </div>
                     <div style="font-size:11px; color:#64748b; margin-top:1px; line-height:1.35;">
-                      Lấy từ bộ nhớ đệm máy chủ đám mây (nhanh &amp; ổn định)
+                      Lấy trực tiếp từ máy chủ đám mây &amp; lưu bộ nhớ đệm R2
                     </div>
                   </div>
                 </button>
@@ -16157,12 +16157,20 @@
       async function checkLocalServerStatusBadge() {
         const badge = document.getElementById("voipLocalStatusBadge");
         if (!badge) return;
+        const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        // Không tự ping http://localhost:3000 từ trang HTTPS để tránh lỗi net::ERR_CONNECTION_REFUSED trên trình duyệt
+        if (!isLocalHost && window.location.protocol !== "file:") {
+          badge.innerHTML = `<i class="fa-solid fa-desktop" style="font-size:9px;"></i> Chỉ máy nội bộ`;
+          badge.style.background = "#f1f5f9";
+          badge.style.color = "#64748b";
+          return;
+        }
         badge.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Kiểm tra...`;
         badge.style.background = "#f1f5f9";
         badge.style.color = "#64748b";
 
         let isAlive = false;
-        const candidates = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        const candidates = isLocalHost
           ? ["/api/voip24h-calls"]
           : ["http://localhost:3000/api/voip24h-calls", "http://127.0.0.1:3000/api/voip24h-calls"];
 
@@ -16795,16 +16803,64 @@
           let data = null;
           let usedFlow = null;
           let localError = null;
+          const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+          const isFileProto = window.location.protocol === "file:";
 
-          // ── LUỒNG 1: LOCAL (Ưu tiên gọi server nội bộ để lấy dữ liệu) ──
-          if (preferredFlow === "auto" || preferredFlow === "local") {
-            const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+          // ── LUỒNG 1: CLOUD / SAME-ORIGIN (Ưu tiên trực tiếp /api/voip24h-calls — không ping localhost:3000 gây ERR_CONNECTION_REFUSED) ──
+          if (preferredFlow !== "local" && !isFileProto) {
+            if (displayAsBlocking) {
+              updateProgress(
+                forceLiveSync ? "Đang đồng bộ từ tổng đài..." : "Đang tải dữ liệu từ Cloud nội bộ...",
+                "fa-cloud fa-spin",
+                "#0284c7"
+              );
+            }
+
+            const cloudUrl = new URL("/api/voip24h-calls", window.location.origin);
+            cloudUrl.searchParams.set("date_start", date_start);
+            cloudUrl.searchParams.set("date_end", date_end);
+            if (did && did !== "all") cloudUrl.searchParams.set("did", did);
+            if (forceLiveSync) {
+              cloudUrl.searchParams.set("sync", "1");
+              cloudUrl.searchParams.set("force_live", "1");
+            }
+            cloudUrl.searchParams.set("_t", Date.now());
+
+            try {
+              const cloudCtrl = new AbortController();
+              const cloudTid = setTimeout(() => cloudCtrl.abort(), forceLiveSync ? 16000 : 10000);
+              const cloudRes = await fetch(cloudUrl.toString(), {
+                signal: cloudCtrl.signal,
+                cache: "no-store",
+                headers: { "Pragma": "no-cache", "Cache-Control": "no-cache" }
+              });
+              clearTimeout(cloudTid);
+
+              if (cloudRes.ok) {
+                const json = await cloudRes.json();
+                if (json && json.status === "success") {
+                  data = json;
+                  usedFlow = isLocalHost
+                    ? "local"
+                    : (json.source === "live_voip24h" ? "live_cloud" : "vercel");
+                } else {
+                  localError = new Error(json?.message || "Máy chủ trả về lỗi");
+                }
+              } else {
+                localError = new Error("HTTP " + cloudRes.status + " từ máy chủ");
+              }
+            } catch (cloudErr) {
+              localError = cloudErr;
+            }
+          }
+
+          // ── LUỒNG 2: LOCAL SERVER (Chỉ chạy khi chọn thủ công "local", mở từ file://, hoặc localhost) ──
+          if (!data && (preferredFlow === "local" || isFileProto || isLocalHost)) {
             const localCandidates = isLocalHost
               ? ["/api/voip24h-calls"]
               : ["http://localhost:3000/api/voip24h-calls", "http://127.0.0.1:3000/api/voip24h-calls"];
 
             let activeLocalEndpoint = null;
-
             if (isLocalHost) {
               activeLocalEndpoint = "/api/voip24h-calls";
             } else {
@@ -16830,15 +16886,13 @@
 
             if (activeLocalEndpoint) {
               if (displayAsBlocking) {
-                updateProgress(forceLiveSync ? "Đang đồng bộ trực tiếp từ tổng đài..." : "Đang tải dữ liệu từ Cloud nội bộ...", "fa-arrows-rotate fa-spin", "#059669");
+                updateProgress(forceLiveSync ? "Đang đồng bộ trực tiếp từ tổng đài..." : "Đang tải dữ liệu từ server nội bộ...", "fa-arrows-rotate fa-spin", "#059669");
               }
               const baseOrigin = activeLocalEndpoint.startsWith("http") ? undefined : (window.location.origin || "http://localhost:3000");
               const localUrl = baseOrigin ? new URL(activeLocalEndpoint, baseOrigin) : new URL(activeLocalEndpoint);
               localUrl.searchParams.set("date_start", date_start);
               localUrl.searchParams.set("date_end", date_end);
               if (did && did !== "all") localUrl.searchParams.set("did", did);
-              // CHỈ gửi sync=1 & force_live=1 khi người dùng CHỦ ĐỘNG NHẤN NÚT Đồng bộ cuộc gọi
-              // Mọi thao tác tự động/làm mới ngầm CHỈ ĐƯỢC PHÉP lấy từ Cloud nội bộ R2
               if (forceLiveSync) {
                 localUrl.searchParams.set("sync", "1");
                 localUrl.searchParams.set("force_live", "1");
@@ -16872,53 +16926,8 @@
               localError = new Error("Local server (localhost:3000) chưa được bật");
             }
 
-            // Nếu người dùng CHỦ ĐỘNG chọn "Chỉ dùng Local", dừng và báo lỗi nếu không kết nối được
             if (preferredFlow === "local" && !data) {
               throw (localError || new Error("Không thể kết nối máy chủ nội bộ. Vui lòng kiểm tra lại!"));
-            }
-          }
-
-          // ── LUỒNG 2: VERCEL CLOUD (Fallback khi Local không phản hồi, hoặc người dùng chọn Vercel) ──
-          if (!data && (preferredFlow === "auto" || preferredFlow === "vercel")) {
-            if (preferredFlow === "auto" && displayAsBlocking) {
-              updateProgress("Chuyển kết nối sang máy chủ đám mây...", "fa-cloud-arrow-down fa-bounce", "#0284c7");
-              await new Promise(r => setTimeout(r, 350));
-            }
-            if (displayAsBlocking) updateProgress("Đang tải dữ liệu từ Cloud nội bộ...", "fa-cloud fa-spin", "#0284c7");
-
-            const vercelEndpoint = (window.location.origin && window.location.origin.includes("vercel.app"))
-              ? "/api/voip24h-calls"
-              : "/api/voip24h-calls";
-
-            const baseOrigin = vercelEndpoint.startsWith("http") ? undefined : window.location.origin;
-            const vercelUrl = baseOrigin ? new URL(vercelEndpoint, baseOrigin) : new URL(vercelEndpoint);
-            vercelUrl.searchParams.set("date_start", date_start);
-            vercelUrl.searchParams.set("date_end", date_end);
-            if (did && did !== "all") vercelUrl.searchParams.set("did", did);
-            if (forceLiveSync) {
-              vercelUrl.searchParams.set("sync", "1");
-            }
-            vercelUrl.searchParams.set("_t", Date.now());
-
-            const vercelCtrl = new AbortController();
-            const vercelTid = setTimeout(() => vercelCtrl.abort(), 9000);
-            const vercelRes = await fetch(vercelUrl.toString(), {
-              signal: vercelCtrl.signal,
-              cache: "no-store",
-              headers: { "Pragma": "no-cache", "Cache-Control": "no-cache" }
-            });
-            clearTimeout(vercelTid);
-
-            if (vercelRes.ok) {
-              const json = await vercelRes.json();
-              if (json && json.status === "success") {
-                data = json;
-                usedFlow = "vercel";
-              } else {
-                throw new Error(json?.message || "Máy chủ đám mây trả về lỗi");
-              }
-            } else {
-              throw new Error("HTTP " + vercelRes.status + " từ máy chủ đám mây");
             }
           }
 
@@ -16958,8 +16967,8 @@
             renderUnnotedSuggestions();
 
             // Thông báo Toast tương ứng với luồng đã lấy
-            if (usedFlow === "local") {
-              if (forceLiveSync) {
+            if (usedFlow === "local" || usedFlow === "live_cloud") {
+              if (forceLiveSync || data.source === "live_voip24h") {
                 showToast(`Đã đồng bộ trực tiếp ${voipCalls.length} cuộc gọi từ tổng đài!`, "fa-circle-check");
               } else {
                 if (!isSilent) showToast(`Đã tải ${voipCalls.length} cuộc gọi từ Cloud nội bộ!`, "fa-cloud-arrow-down");
@@ -17662,24 +17671,8 @@
             did = selDids.join(",");
           }
 
-          // Thử ưu tiên Local trước, nếu không được thì fallback sang Vercel
-          let downloadEndpoint = null;
-          const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-          if (isLocalHost) {
-            downloadEndpoint = "/api/voip24h-calls";
-          } else {
-            try {
-              const ctrl = new AbortController();
-              const tid = setTimeout(() => ctrl.abort(), 1200);
-              const ping = await fetch("http://localhost:3000/api/voip24h-calls?ping=1", { signal: ctrl.signal });
-              clearTimeout(tid);
-              if (ping.ok) downloadEndpoint = "http://localhost:3000/api/voip24h-calls";
-            } catch (_) { }
-          }
-
-          if (!downloadEndpoint) {
-            downloadEndpoint = getVoipApiBase();
-          }
+          // Sử dụng endpoint trực tiếp trên cùng domain (Cloudflare / localhost) để tránh lỗi PNA/ERR_CONNECTION_REFUSED
+          const downloadEndpoint = getVoipApiBase();
 
           const baseOrigin = downloadEndpoint.startsWith("http") ? undefined : (window.location.origin || "http://localhost:3000");
           const url = baseOrigin ? new URL(downloadEndpoint, baseOrigin) : new URL(downloadEndpoint);
