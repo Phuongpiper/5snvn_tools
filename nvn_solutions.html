@@ -1563,7 +1563,7 @@
         alert("Không đọc được dữ liệu trong sheet/file này.");
         return;
       }
-      headers = Object.keys(rows[0]);
+      headers = Object.keys(rows[0]).filter((h) => h !== "__col_project");
       bestMatchRow = null;
       renderProjectTabs();
       buildRowSearchIndex();
@@ -1593,11 +1593,12 @@
     }
 
     function setupColumnSelectors() {
-      const preferred = [
-        "ten solution",
-        "thong bao loi cua he thong",
-        "kt them thong tin",
-        "solution",
+      const preferredKeys = ["__col_4", "__col_1", "__col_6", "__col_9"];
+      const preferredKeywords = [
+        ["ten solution"],
+        ["ma giai phap", "code"],
+        ["thong tin can kiem tra", "kt them thong tin"],
+        ["huong xu ly", "solution (huong xu ly", "solution"],
       ];
       selects.forEach((select, index) => {
         select.innerHTML = "";
@@ -1607,14 +1608,21 @@
           o.textContent = columnLabels[header] || header;
           select.appendChild(o);
         });
-        let pi = headers.findIndex((h) => {
-          return getColumnTitleForSearch(h) === preferred[index];
-        });
+        let pi = headers.indexOf(preferredKeys[index]);
         if (pi === -1) {
-          pi = headers.findIndex((h) => {
-            const label = normalizeForSearch(columnLabels[h] || h);
-            return label.includes(preferred[index]);
-          });
+          const kws = preferredKeywords[index] || [];
+          for (const kw of kws) {
+            pi = headers.findIndex((h) => getColumnTitleForSearch(h) === kw);
+            if (pi !== -1) break;
+          }
+          if (pi === -1) {
+            for (const kw of kws) {
+              pi = headers.findIndex((h) =>
+                normalizeForSearch(columnLabels[h] || h).includes(kw)
+              );
+              if (pi !== -1) break;
+            }
+          }
         }
         select.selectedIndex =
           pi === -1 ? Math.min(index, headers.length - 1) : pi;
@@ -1649,6 +1657,7 @@
           savedAt: Date.now(),
           search: searchInput.value,
           refine: refineSearchInput.value,
+          colConfigVersion: 2,
           selectedColumns: selects.map((select) => select.value),
         });
         localStorage.removeItem(CACHE_KEY);
@@ -1683,7 +1692,10 @@
           skipCache: true,
         });
 
-        if (Array.isArray(cached.selectedColumns)) {
+        const hasValidSavedCols =
+          Array.isArray(cached.selectedColumns) &&
+          Number(cached.colConfigVersion || 1) >= 2;
+        if (hasValidSavedCols) {
           selects.forEach((select, index) => {
             const value = cached.selectedColumns[index];
             if (value && headers.includes(value)) {
