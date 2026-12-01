@@ -5048,7 +5048,364 @@
 
     .tchat-lb-nav.prev { left: 18px; }
     .tchat-lb-nav.next { right: 18px; }
+
+    /* ── Floating Chat Bubble & Conversation List Popover ── */
+    .tchat-fab {
+      position: fixed;
+      bottom: 85px;
+      right: 22px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38);
+      cursor: pointer;
+      z-index: 945;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      transition: transform 0.2s ease, bottom 0.22s ease, right 0.25s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .tchat-fab.has-due-btn {
+      bottom: 145px;
+    }
+
+    body.sidebar-open .tchat-fab {
+      right: 317px;
+      bottom: 24px;
+    }
+
+    body.has-tchat-drawer-open .tchat-fab,
+    body.has-tchat-drawer-open .tchat-hub-popover {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tchat-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.48);
+    }
+
+    .tchat-fab.has-unread {
+      animation: chatFabPulse 2.2s infinite;
+    }
+
+    @keyframes chatFabPulse {
+      0%, 100% { box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38), 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      60% { box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38), 0 0 0 11px rgba(239, 68, 68, 0); }
+    }
+
+    .tchat-fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 18px;
+      text-align: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+      display: none;
+    }
+
+    .tchat-fab-badge.show {
+      display: inline-block;
+    }
+
+    .tchat-hub-popover {
+      position: fixed;
+      bottom: 85px;
+      right: 80px;
+      width: 390px;
+      max-width: calc(100vw - 96px);
+      max-height: min(540px, calc(100vh - 110px));
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      z-index: 948;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: bottom right;
+      animation: tchatHubIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tchat-hub-popover.has-due-btn {
+      bottom: 145px;
+    }
+
+    body.sidebar-open .tchat-hub-popover {
+      right: 375px;
+      bottom: 24px;
+    }
+
+    .tchat-hub-popover.show {
+      display: flex;
+    }
+
+    @keyframes tchatHubIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .tchat-hub-hdr {
+      padding: 12px 14px 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tchat-hub-hdr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tchat-hub-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tchat-hub-count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .tchat-hub-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .tchat-hub-close:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .tchat-hub-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tchat-hub-tab {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #e0e7ff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tchat-hub-tab.active {
+      background: #ffffff;
+      color: #4338ca;
+      border-color: #ffffff;
+    }
+
+    .tchat-hub-search {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .tchat-hub-search::placeholder {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .tchat-hub-search:focus {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: #ffffff;
+    }
+
+    .tchat-hub-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #f8fafc;
+    }
+
+    .tchat-hub-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .tchat-hub-item:hover {
+      border-color: #a5b4fc;
+      background: #f5f7ff;
+      transform: translateY(-1px);
+    }
+
+    .tchat-hub-item.unread {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+
+    .tchat-hub-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tchat-hub-item-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .tchat-hub-item-badges .badge {
+      padding: 2px 7px;
+      font-size: 10px;
+      margin: 0;
+    }
+
+    .tchat-hub-time {
+      font-size: 10.5px;
+      color: #64748b;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tchat-hub-item.unread .tchat-hub-time {
+      color: #4f46e5;
+      font-weight: 700;
+    }
+
+    .tchat-hub-issue {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tchat-hub-item-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tchat-hub-preview {
+      font-size: 11.5px;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tchat-hub-item.unread .tchat-hub-preview {
+      color: #1e1b4b;
+      font-weight: 600;
+    }
+
+    .tchat-hub-unread-pill {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tchat-hub-msg-count {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   </style>
+
+  <!-- Floating Chat Bubble & Conversations Hub -->
+  <button type="button" class="tchat-fab" id="tchatFab" onclick="toggleChatHubPopover(event)" title="Bong bóng chat — Xem các Task đang có trò chuyện">
+    <i class="fa-solid fa-comments"></i>
+    <span class="tchat-fab-badge" id="tchatFabBadge"></span>
+  </button>
+
+  <div class="tchat-hub-popover" id="tchatHubPopover" onclick="event.stopPropagation()">
+    <div class="tchat-hub-hdr">
+      <div class="tchat-hub-hdr-top">
+        <div class="tchat-hub-title">
+          <i class="fa-solid fa-comments"></i>
+          <span>Các cuộc trò chuyện Task</span>
+          <span class="tchat-hub-count-pill" id="tchatHubCountPill">0</span>
+        </div>
+        <button type="button" class="tchat-hub-close" onclick="closeChatHubPopover()" title="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="tchat-hub-controls">
+        <button type="button" class="tchat-hub-tab active" id="btnChatHubTabAll" onclick="setChatHubFilter('all')">Tất cả</button>
+        <button type="button" class="tchat-hub-tab" id="btnChatHubTabUnread" onclick="setChatHubFilter('unread')">Chưa đọc</button>
+        <input type="text" class="tchat-hub-search" id="tchatHubSearchInput" placeholder="Tìm task, người gửi..." oninput="renderChatHubList()" />
+      </div>
+    </div>
+    <div class="tchat-hub-list" id="tchatHubList"></div>
+  </div>
 
   <!-- Chat Overlay & Drawer -->
   <div class="tchat-overlay" id="taskChatOverlay" onclick="closeTaskChat()"></div>
@@ -5302,6 +5659,7 @@
       map[String(taskId)] = Math.max(Date.now(), maxTs + 1);
       try { localStorage.setItem(getReadMapStorageKey(), JSON.stringify(map)); } catch (_) {}
       renderTasks();
+      updateChatHubBubble();
       notifyParentChatSync();
     }
 
@@ -5389,6 +5747,7 @@
             } else {
               renderTasks();
             }
+            updateChatHubBubble();
             notifyParentChatSync();
           }
         }
@@ -5429,6 +5788,8 @@
         issueEl.textContent = (t && t.issue) ? t.issue : `Task #${taskId}`;
       }
 
+      document.body.classList.add("has-tchat-drawer-open");
+      closeChatHubPopover();
       document.getElementById("taskChatOverlay")?.classList.add("show");
       document.getElementById("taskChatDrawer")?.classList.add("show");
       document.getElementById("tchatBody").innerHTML = `<div class="state-box"><div class="spinner"></div><div>Đang tải tin nhắn...</div></div>`;
@@ -5456,10 +5817,12 @@
     function closeTaskChat() {
       activeChatTaskId = null;
       if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
+      document.body.classList.remove("has-tchat-drawer-open");
       document.getElementById("taskChatOverlay")?.classList.remove("show");
       document.getElementById("taskChatDrawer")?.classList.remove("show");
       document.getElementById("tchatMentionPopup")?.classList.remove("show");
       document.getElementById("tchatEmojiPopup")?.classList.remove("show");
+      updateChatHubBubble();
     }
     window.closeTaskChat = closeTaskChat;
 
@@ -6690,11 +7053,224 @@
     }
     window.closeChatLightbox = closeChatLightbox;
 
+    /* ── Floating Chat Bubble & Conversation List Hub ── */
+    let chatHubFilter = "all"; // "all" | "unread"
+
+    function formatRelativeChatTime(ts) {
+      const n = Number(ts || 0);
+      if (!n) return "";
+      const diff = Date.now() - n;
+      if (diff < 60000) return "Vừa xong";
+      if (diff < 3600000) return Math.floor(diff / 60000) + " phút";
+      const d = new Date(n);
+      const now = new Date();
+      const pad = x => String(x).padStart(2, "0");
+      if (d.toDateString() === now.toDateString()) {
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    }
+
+    function getActiveChatConversations() {
+      const list = [];
+      Object.entries(chatRoomsMeta || {}).forEach(([tid, meta]) => {
+        if (!meta || Number(meta.count || 0) <= 0) return;
+        const task = (allTasks || []).find(t => String(t.id) === String(tid));
+        if (!task) return; // Chỉ hiển thị các Task còn tồn tại trên hệ thống
+        const unreadCount = getTaskChatUnreadCount(tid);
+        list.push({
+          taskId: String(tid),
+          task,
+          meta,
+          unreadCount,
+          lastAt: Number(meta.lastAt || 0)
+        });
+      });
+      list.sort((a, b) => {
+        if ((a.unreadCount > 0) !== (b.unreadCount > 0)) {
+          return a.unreadCount > 0 ? -1 : 1;
+        }
+        return b.lastAt - a.lastAt;
+      });
+      return list;
+    }
+
+    function syncChatFabPosition() {
+      const fab = document.getElementById("tchatFab");
+      const pop = document.getElementById("tchatHubPopover");
+      const trigger = document.getElementById("dueAlertTrigger");
+      const hasDueBtn = !!(trigger && trigger.style.display && trigger.style.display !== "none");
+      if (fab) fab.classList.toggle("has-due-btn", hasDueBtn);
+      if (pop) pop.classList.toggle("has-due-btn", hasDueBtn);
+    }
+
+    function updateChatHubBubble() {
+      syncChatFabPosition();
+      const fab = document.getElementById("tchatFab");
+      const badge = document.getElementById("tchatFabBadge");
+      if (!fab || !badge) return;
+
+      const convs = getActiveChatConversations();
+      const totalUnread = convs.reduce((sum, c) => sum + c.unreadCount, 0);
+      const unreadRooms = convs.filter(c => c.unreadCount > 0).length;
+
+      if (totalUnread > 0) {
+        badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+        badge.classList.add("show");
+        fab.classList.add("has-unread");
+        fab.title = `Có ${totalUnread} tin nhắn chưa đọc ở ${unreadRooms} cuộc trò chuyện`;
+      } else {
+        badge.classList.remove("show");
+        badge.textContent = "";
+        fab.classList.remove("has-unread");
+        fab.title = convs.length > 0
+          ? `Bong bóng chat (${convs.length} cuộc trò chuyện có tin nhắn)`
+          : "Bong bóng chat (Chưa có cuộc trò chuyện nào)";
+      }
+
+      if (document.getElementById("tchatHubPopover")?.classList.contains("show")) {
+        renderChatHubList();
+      }
+    }
+    window.updateChatHubBubble = updateChatHubBubble;
+
+    function toggleChatHubPopover(ev) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById("tchatHubPopover");
+      if (!pop) return;
+      const show = !pop.classList.contains("show");
+      syncChatFabPosition();
+      pop.classList.toggle("show", show);
+      if (show) {
+        renderChatHubList();
+        setTimeout(() => document.getElementById("tchatHubSearchInput")?.focus(), 60);
+      }
+    }
+    window.toggleChatHubPopover = toggleChatHubPopover;
+
+    function closeChatHubPopover() {
+      document.getElementById("tchatHubPopover")?.classList.remove("show");
+    }
+    window.closeChatHubPopover = closeChatHubPopover;
+
+    function setChatHubFilter(mode) {
+      chatHubFilter = mode === "unread" ? "unread" : "all";
+      document.getElementById("btnChatHubTabAll")?.classList.toggle("active", chatHubFilter === "all");
+      document.getElementById("btnChatHubTabUnread")?.classList.toggle("active", chatHubFilter === "unread");
+      renderChatHubList();
+    }
+    window.setChatHubFilter = setChatHubFilter;
+
+    function renderChatHubList() {
+      const listEl = document.getElementById("tchatHubList");
+      const pillEl = document.getElementById("tchatHubCountPill");
+      const unreadBtn = document.getElementById("btnChatHubTabUnread");
+      if (!listEl) return;
+
+      const allConvs = getActiveChatConversations();
+      const unreadRoomCount = allConvs.filter(c => c.unreadCount > 0).length;
+      if (pillEl) pillEl.textContent = String(allConvs.length);
+      if (unreadBtn) unreadBtn.textContent = unreadRoomCount > 0 ? `Chưa đọc (${unreadRoomCount})` : "Chưa đọc";
+
+      const q = (document.getElementById("tchatHubSearchInput")?.value || "").trim().toLowerCase();
+      const items = allConvs.filter(c => {
+        if (chatHubFilter === "unread" && c.unreadCount <= 0) return false;
+        if (!q) return true;
+        const hay = [
+          c.task.project,
+          c.task.issue,
+          c.task.priority,
+          c.meta.lastSenderName,
+          c.meta.lastPreview
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `
+          <div style="text-align:center; padding:34px 16px; color:#64748b; font-size:12.5px;">
+            <i class="fa-regular fa-comment-dots" style="font-size:28px; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
+            ${chatHubFilter === "unread"
+              ? "Không có tin nhắn chưa đọc nào."
+              : (q ? "Không tìm thấy cuộc trò chuyện phù hợp." : "Chưa có Task nào có tin nhắn trao đổi.")}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map(c => {
+        const t = c.task;
+        const m = c.meta;
+        const isUnread = c.unreadCount > 0;
+        const projHtml = t.project
+          ? `<span class="badge" style="${getProjectStyle(t.project)}"><i class="fa-solid fa-folder" style="font-size:9px;"></i> ${esc(t.project)}</span>`
+          : "";
+        const prioCls = { P1: "badge-p1", P2: "badge-p2", P3: "badge-p3" }[t.priority || "P3"] || "badge-p3";
+        const prioHtml = `<span class="badge ${prioCls}">${esc(t.priority || "P3")}</span>`;
+        const statusHtml = t.status === "Done"
+          ? `<span class="badge badge-done">Done</span>`
+          : "";
+        const senderPrefix = m.lastSenderName ? `<b>${esc(m.lastSenderName)}:</b> ` : "";
+        const preview = esc(m.lastPreview || "Tin nhắn mới");
+        const rightMeta = isUnread
+          ? `<span class="tchat-hub-unread-pill">${c.unreadCount > 99 ? "99+" : c.unreadCount}</span>`
+          : `<span class="tchat-hub-msg-count">${m.count} tin</span>`;
+
+        return `
+          <button type="button" class="tchat-hub-item ${isUnread ? 'unread' : ''}" onclick="openChatFromHub('${esc(c.taskId)}')">
+            <div class="tchat-hub-item-top">
+              <div class="tchat-hub-item-badges">${projHtml}${prioHtml}${statusHtml}</div>
+              <span class="tchat-hub-time">${formatRelativeChatTime(c.lastAt)}</span>
+            </div>
+            <div class="tchat-hub-issue" title="${esc(t.issue)}">${esc(t.issue)}</div>
+            <div class="tchat-hub-item-bot">
+              <div class="tchat-hub-preview">${senderPrefix}${preview}</div>
+              ${rightMeta}
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openChatFromHub(taskId) {
+      closeChatHubPopover();
+      openTaskChat(taskId);
+    }
+    window.openChatFromHub = openChatFromHub;
+
+    // Hook renderTasks, toggleDueSidebar & updateDueSidebar so chat bubble & position always stay in sync
+    if (typeof renderTasks === "function") {
+      const _origRenderTasks = renderTasks;
+      renderTasks = function () {
+        _origRenderTasks.apply(this, arguments);
+        updateChatHubBubble();
+      };
+    }
+    if (typeof updateDueSidebar === "function") {
+      const _origUpdateDueSidebar = updateDueSidebar;
+      updateDueSidebar = function () {
+        _origUpdateDueSidebar.apply(this, arguments);
+        syncChatFabPosition();
+      };
+    }
+    if (typeof toggleDueSidebar === "function") {
+      const _origToggleDueSidebar = toggleDueSidebar;
+      toggleDueSidebar = function () {
+        _origToggleDueSidebar.apply(this, arguments);
+        syncChatFabPosition();
+      };
+    }
+
     // Close popups on outside click & ESC
     document.addEventListener("click", (e) => {
       const emoPop = document.getElementById("tchatEmojiPopup");
       if (emoPop && !emoPop.contains(e.target)) {
         emoPop.classList.remove("show");
+      }
+      const hubPop = document.getElementById("tchatHubPopover");
+      const fabBtn = document.getElementById("tchatFab");
+      if (hubPop && hubPop.classList.contains("show") && !hubPop.contains(e.target) && (!fabBtn || !fabBtn.contains(e.target))) {
+        closeChatHubPopover();
       }
     });
 
@@ -6703,6 +7279,11 @@
         const lb = document.getElementById("chatImageLightbox");
         if (lb && lb.classList.contains("show")) {
           closeChatLightbox();
+          return;
+        }
+        const hubPop = document.getElementById("tchatHubPopover");
+        if (hubPop && hubPop.classList.contains("show")) {
+          closeChatHubPopover();
           return;
         }
         if (activeChatTaskId) {
@@ -6728,9 +7309,11 @@
           markTaskChatRead(activeChatTaskId);
         } else {
           renderTasks();
+          updateChatHubBubble();
         }
       } else if (e.data && (e.data.type === "TAB_ACTIVATED" || e.data === "tab-activated")) {
         renderTasks();
+        updateChatHubBubble();
         if (activeChatTaskId) renderChatMessages(false);
       }
     });
@@ -6739,17 +7322,20 @@
     window.addEventListener("storage", (e) => {
       if (e.key === "dms_current_member" || e.key === "app_user_name") {
         renderTasks();
+        updateChatHubBubble();
         if (activeChatTaskId) renderChatMessages(false);
       } else if (e.key === CHAT_META_LS_KEY && e.newValue) {
         try {
           chatRoomsMeta = JSON.parse(e.newValue) || {};
           renderTasks();
+          updateChatHubBubble();
         } catch (_) {}
       }
     });
 
     // Initial meta load & standalone-only background check (when inside DMS Hub iframe, parent index.html pushes meta!)
     window.addEventListener("load", () => {
+      updateChatHubBubble();
       if (window.self === window.top) {
         fetchChatMetaSummary(true);
         chatMetaPollTimer = setInterval(() => {
