@@ -5080,9 +5080,12 @@
     }
 
     body.has-tchat-drawer-open .tchat-fab,
-    body.has-tchat-drawer-open .tchat-hub-popover {
+    body.has-tchat-drawer-open .tchat-hub-popover,
+    body.in-iframe .tchat-fab,
+    body.in-iframe .tchat-hub-popover {
       opacity: 0;
       pointer-events: none;
+      display: none !important;
     }
 
     .tchat-fab:hover {
@@ -5822,6 +5825,7 @@
 
       document.body.classList.add("has-tchat-drawer-open");
       closeChatHubPopover();
+      notifyParentChatOverlayState();
       document.getElementById("taskChatOverlay")?.classList.add("show");
       document.getElementById("taskChatDrawer")?.classList.add("show");
       document.getElementById("tchatBody").innerHTML = `<div class="state-box"><div class="spinner"></div><div>Đang tải tin nhắn...</div></div>`;
@@ -5855,6 +5859,7 @@
       document.getElementById("tchatMentionPopup")?.classList.remove("show");
       document.getElementById("tchatEmojiPopup")?.classList.remove("show");
       updateChatHubBubble();
+      notifyParentChatOverlayState();
     }
     window.closeTaskChat = closeTaskChat;
 
@@ -7127,6 +7132,23 @@
       return list;
     }
 
+    function notifyParentChatOverlayState() {
+      try {
+        if (window.parent && window.parent !== window) {
+          const trigger = document.getElementById("dueAlertTrigger");
+          const hasDueBtn = !!(trigger && trigger.style.display && trigger.style.display !== "none");
+          const sidebarOpen = document.body.classList.contains("sidebar-open");
+          const chatDrawerOpen = document.body.classList.contains("has-tchat-drawer-open");
+          window.parent.postMessage({
+            type: "TASK_CHAT_OVERLAY_STATE",
+            hasDueBtn,
+            sidebarOpen,
+            chatDrawerOpen
+          }, "*");
+        }
+      } catch (_) {}
+    }
+
     function syncChatFabPosition() {
       const fab = document.getElementById("tchatFab");
       const pop = document.getElementById("tchatHubPopover");
@@ -7134,6 +7156,7 @@
       const hasDueBtn = !!(trigger && trigger.style.display && trigger.style.display !== "none");
       if (fab) fab.classList.toggle("has-due-btn", hasDueBtn);
       if (pop) pop.classList.toggle("has-due-btn", hasDueBtn);
+      notifyParentChatOverlayState();
     }
 
     function updateChatHubBubble() {
@@ -7328,13 +7351,27 @@
     });
 
     // Listen to OPEN_TASK_CHAT and TAB_ACTIVATED from parent DMS Hub
+    function openPendingChatWhenReady(targetTaskId) {
+      const tid = String(targetTaskId || "");
+      if (!tid) return;
+      if (activeChatTaskId && String(activeChatTaskId) === tid && document.getElementById("taskChatDrawer")?.classList.contains("show")) {
+        return;
+      }
+      let tries = 0;
+      const attempt = () => {
+        if (allTasks && allTasks.length) {
+          try { sessionStorage.removeItem("dms_pending_open_chat_id"); } catch (_) {}
+          openTaskChat(tid);
+        } else if (tries++ < 40) {
+          setTimeout(attempt, 180);
+        }
+      };
+      attempt();
+    }
+
     window.addEventListener("message", (e) => {
       if (e.data && e.data.type === "OPEN_TASK_CHAT" && e.data.taskId) {
-        const openWhenReady = () => {
-          if (allTasks && allTasks.length) openTaskChat(e.data.taskId);
-          else setTimeout(() => openTaskChat(e.data.taskId), 450);
-        };
-        openWhenReady();
+        openPendingChatWhenReady(e.data.taskId);
       } else if (e.data && e.data.type === "CHAT_META_PUSH" && e.data.meta) {
         chatRoomsMeta = e.data.meta;
         if (activeChatTaskId && chatRoomsMeta[String(activeChatTaskId)]) {
@@ -7346,6 +7383,7 @@
       } else if (e.data && (e.data.type === "TAB_ACTIVATED" || e.data === "tab-activated")) {
         renderTasks();
         updateChatHubBubble();
+        notifyParentChatOverlayState();
         if (activeChatTaskId) renderChatMessages(false);
       }
     });
@@ -7367,6 +7405,13 @@
 
     // Initial meta load & standalone-only background check (when inside DMS Hub iframe, parent index.html pushes meta!)
     window.addEventListener("load", () => {
+      if (window.self !== window.top) {
+        document.body.classList.add("in-iframe");
+      }
+      try {
+        const pendingId = sessionStorage.getItem("dms_pending_open_chat_id");
+        if (pendingId) openPendingChatWhenReady(pendingId);
+      } catch (_) {}
       updateChatHubBubble();
       if (window.self === window.top) {
         fetchChatMetaSummary(true);

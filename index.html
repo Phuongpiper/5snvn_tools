@@ -1192,6 +1192,387 @@
     }
 
     /* ═══════════════════════════════════════════════════════
+         GLOBAL FLOATING CHAT BUBBLE & CONVERSATIONS POPOVER
+      ═══════════════════════════════════════════════════════ */
+    .g-chat-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 22px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38);
+      cursor: pointer;
+      z-index: 9450;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      transition: transform 0.2s ease, bottom 0.22s ease, right 0.25s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    body.on-task-pending-tab.task-has-due-btn .g-chat-fab {
+      bottom: 145px;
+    }
+
+    body.on-task-pending-tab:not(.task-has-due-btn) .g-chat-fab {
+      bottom: 24px;
+    }
+
+    body.on-task-pending-tab.task-due-sidebar-open .g-chat-fab {
+      right: 317px;
+      bottom: 24px;
+    }
+
+    body.on-task-pending-tab.task-chat-drawer-open .g-chat-fab,
+    body.on-task-pending-tab.task-chat-drawer-open .g-chat-hub-popover {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .g-chat-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.48);
+    }
+
+    .g-chat-fab.has-unread {
+      animation: gChatFabPulse 2.2s infinite;
+    }
+
+    @keyframes gChatFabPulse {
+      0%, 100% { box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38), 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      60% { box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38), 0 0 0 11px rgba(239, 68, 68, 0); }
+    }
+
+    .g-chat-fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+      display: none;
+    }
+
+    .g-chat-fab-badge.show {
+      display: inline-block;
+    }
+
+    .g-chat-hub-popover {
+      position: fixed;
+      bottom: 24px;
+      right: 80px;
+      width: 390px;
+      max-width: calc(100vw - 96px);
+      max-height: min(540px, calc(100vh - 110px));
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      z-index: 9480;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: bottom right;
+      animation: gChatHubIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.on-task-pending-tab.task-has-due-btn .g-chat-hub-popover {
+      bottom: 145px;
+    }
+
+    body.on-task-pending-tab.task-due-sidebar-open .g-chat-hub-popover {
+      right: 375px;
+      bottom: 24px;
+    }
+
+    .g-chat-hub-popover.show {
+      display: flex;
+    }
+
+    @keyframes gChatHubIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .g-chat-hub-hdr {
+      padding: 12px 14px 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .g-chat-hub-hdr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .g-chat-hub-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .g-chat-hub-count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .g-chat-hub-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .g-chat-hub-close:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .g-chat-hub-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .g-chat-hub-tab {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #e0e7ff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .g-chat-hub-tab.active {
+      background: #ffffff;
+      color: #4338ca;
+      border-color: #ffffff;
+    }
+
+    .g-chat-hub-search {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .g-chat-hub-search::placeholder {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .g-chat-hub-search:focus {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: #ffffff;
+    }
+
+    .g-chat-hub-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #f1f5f9;
+    }
+
+    .g-chat-hub-item {
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      text-align: left;
+      white-space: normal;
+      font-family: inherit;
+      font-weight: 400;
+      min-width: 0;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .g-chat-hub-item:hover {
+      border-color: #818cf8;
+      background: #f8faff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+    }
+
+    .g-chat-hub-item.unread {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+    }
+
+    .g-chat-hub-item-top {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .g-chat-hub-item-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .g-chat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .g-chat-badge.p1 { background: #fee2e2; color: #ef4444; border-color: #fca5a5; }
+    .g-chat-badge.p2 { background: #fef3c7; color: #d97706; border-color: #fde68a; }
+    .g-chat-badge.p3 { background: #f3e8ff; color: #9333ea; border-color: #e9d5ff; }
+    .g-chat-badge.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+    .g-chat-hub-time {
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748b;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .g-chat-hub-item.unread .g-chat-hub-time {
+      color: #4f46e5;
+      font-weight: 700;
+    }
+
+    .g-chat-hub-issue {
+      width: 100%;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.38;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .g-chat-hub-item-bot {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 3px;
+      border-top: 1px dashed #f1f5f9;
+    }
+
+    .g-chat-hub-item.unread .g-chat-hub-item-bot {
+      border-top-color: rgba(129, 140, 248, 0.25);
+    }
+
+    .g-chat-hub-preview {
+      font-size: 11.5px;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .g-chat-hub-preview b {
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .g-chat-hub-item.unread .g-chat-hub-preview {
+      color: #1e1b4b;
+      font-weight: 600;
+    }
+
+    .g-chat-hub-unread-pill {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .g-chat-hub-msg-count {
+      font-size: 10.5px;
+      color: #94a3b8;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════
          MODAL SYSTEM (Settings / Auth / Projects / Members)
       ═══════════════════════════════════════════════════════ */
     .settings-modal-overlay {
@@ -2876,6 +3257,10 @@
 
         updateMoreHighlight(button);
         updateWorkspaceTitle(targetId);
+        document.body.classList.toggle("on-task-pending-tab", targetId === "taskPendingFrame");
+        if (targetId !== "taskPendingFrame") {
+          document.body.classList.remove("task-chat-drawer-open");
+        }
 
         // Close mobile drawer on selection if in mobile view
         if (window.innerWidth <= 640 && mainSidebar && mainSidebar.classList.contains("mobile-open")) {
@@ -3037,6 +3422,33 @@
     }
   </script>
   <div id="gNotifyBox"></div>
+
+  <!-- Global Floating Chat Bubble (Visible Across All Tabs) -->
+  <button type="button" class="g-chat-fab" id="gChatFab" title="Bong bóng chat — Xem các Task đang có trò chuyện">
+    <i class="fa-solid fa-comments"></i>
+    <span class="g-chat-fab-badge" id="gChatFabBadge"></span>
+  </button>
+
+  <div class="g-chat-hub-popover" id="gChatHubPopover">
+    <div class="g-chat-hub-hdr">
+      <div class="g-chat-hub-hdr-top">
+        <div class="g-chat-hub-title">
+          <i class="fa-solid fa-comments"></i>
+          <span>Các cuộc trò chuyện Task</span>
+          <span class="g-chat-hub-count-pill" id="gChatHubCountPill">0</span>
+        </div>
+        <button type="button" class="g-chat-hub-close" id="btnCloseGlobalChatHub" title="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="g-chat-hub-controls">
+        <button type="button" class="g-chat-hub-tab active" id="btnGChatTabAll">Tất cả</button>
+        <button type="button" class="g-chat-hub-tab" id="btnGChatTabUnread">Chưa đọc</button>
+        <input type="text" class="g-chat-hub-search" id="gChatHubSearchInput" placeholder="Tìm task, người gửi..." />
+      </div>
+    </div>
+    <div class="g-chat-hub-list" id="gChatHubList"></div>
+  </div>
   <script>
     (function () {
       /* ── Config ── */
@@ -5282,18 +5694,24 @@
       }
 
       function jumpToTaskChat(taskId) {
+        const tid = String(taskId);
+        try { sessionStorage.setItem("dms_pending_open_chat_id", tid); } catch (_) {}
         const pendingBtn = document.querySelector('[data-frame-target="taskPendingFrame"]');
         if (pendingBtn) pendingBtn.click();
         const frame = document.getElementById("taskPendingFrame");
         const sendOpen = () => {
           try {
             if (frame && frame.contentWindow) {
-              frame.contentWindow.postMessage({ type: "OPEN_TASK_CHAT", taskId: String(taskId) }, "*");
+              frame.contentWindow.postMessage({ type: "OPEN_TASK_CHAT", taskId: tid }, "*");
             }
           } catch (_) {}
         };
         sendOpen();
+        if (frame) {
+          frame.addEventListener("load", () => setTimeout(sendOpen, 150), { once: true });
+        }
         setTimeout(sendOpen, 350);
+        setTimeout(sendOpen, 900);
       }
 
       function showChatToast(taskId, taskTitle, summary, isMentionOrAssigned) {
@@ -5302,6 +5720,7 @@
         const el = document.createElement("div");
         el.className = `g-toast ${isMentionOrAssigned ? "p1" : "p3"}`;
         el.style.cursor = "pointer";
+        el.style.pointerEvents = "auto";
         const safeSender = String(summary.lastSenderName || "Thành viên").replace(/</g, "&lt;");
         const safeTitle = String(taskTitle || `Task #${taskId}`).slice(0, 65).replace(/</g, "&lt;");
         const safePreview = String(summary.lastPreview || "Tin nhắn mới").slice(0, 85).replace(/</g, "&lt;");
@@ -5409,6 +5828,272 @@
         window.addEventListener(ev, markUserActive, { passive: true });
       });
 
+      /* ── Global Floating Chat Bubble Controller ── */
+      let gChatHubFilter = "all";
+      let gLatestChatMeta = {};
+      try { gLatestChatMeta = JSON.parse(localStorage.getItem(CHAT_META_LS_KEY) || "{}") || {}; } catch (_) { gLatestChatMeta = {}; }
+      let gTasksFetchOnce = false;
+
+      function escGlobalHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatRelChatTime(ts) {
+        const n = Number(ts || 0);
+        if (!n) return "";
+        const diff = Date.now() - n;
+        if (diff < 60000) return "Vừa xong";
+        if (diff < 3600000) return Math.floor(diff / 60000) + " phút";
+        const d = new Date(n);
+        const now = new Date();
+        const pad = x => String(x).padStart(2, "0");
+        if (d.toDateString() === now.toDateString()) {
+          return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+      }
+
+      function getGlobalProjectBadgeStyle(projName) {
+        const p = String(projName || "").trim();
+        let hex = "";
+        try {
+          const list = JSON.parse(localStorage.getItem("app_projects_data") || "[]") || [];
+          const found = list.find(x => {
+            const name = typeof x === "string" ? x : (x && x.name ? x.name : "");
+            return name.trim().toUpperCase() === p.toUpperCase();
+          });
+          if (found && typeof found === "object" && found.color) hex = found.color;
+        } catch (_) {}
+        if (!hex) {
+          const defaults = { NVN: "#10b981", LVN: "#0284c7", CPTH: "#6366f1", FNB: "#ec4899", "HALEON": "#f59e0b" };
+          hex = defaults[p.toUpperCase()] || "#4f46e5";
+        }
+        return `background:${hex}18; color:${hex}; border-color:${hex}44;`;
+      }
+
+      async function ensureTasksCachedForHub() {
+        let tasks = [];
+        try { tasks = JSON.parse(localStorage.getItem("app_tasks_data") || "[]") || []; } catch (_) {}
+        if (tasks.length > 0 || gTasksFetchOnce) return tasks;
+        gTasksFetchOnce = true;
+        try {
+          const r = await fetch(`/api/r2-tasks?action=read_tasks&t=${Date.now()}`, { cache: "no-cache" });
+          if (r.ok) {
+            const d = await r.json();
+            const list = (d && (d.data || d.tasks)) || [];
+            if (Array.isArray(list) && list.length) {
+              try { localStorage.setItem("app_tasks_data", JSON.stringify(list)); } catch (_) {}
+              return list;
+            }
+          }
+        } catch (_) {}
+        return tasks;
+      }
+
+      function getGlobalActiveChatConversations() {
+        let tasks = [];
+        try { tasks = JSON.parse(localStorage.getItem("app_tasks_data") || "[]") || []; } catch (_) {}
+        const me = getCurrentMember();
+        const readMap = getReadMap();
+        const list = [];
+
+        Object.entries(gLatestChatMeta || {}).forEach(([tid, info]) => {
+          if (!info || Number(info.count || 0) <= 0) return;
+          const task = tasks.find(t => String(t.id) === String(tid));
+          // Nếu tasks chưa tải lần đầu thì vẫn giữ tạm info; nếu tasks đã có thì chỉ hiện Task còn tồn tại
+          if (tasks.length > 0 && !task) return;
+          const unreadCount = countRoomUnread(info, me, readMap[tid]);
+          list.push({
+            taskId: String(tid),
+            task: task || { id: tid, issue: `Task #${tid}`, project: "", priority: "P3", status: "Pending" },
+            meta: info,
+            unreadCount,
+            lastAt: Number(info.lastAt || 0)
+          });
+        });
+
+        list.sort((a, b) => {
+          if ((a.unreadCount > 0) !== (b.unreadCount > 0)) {
+            return a.unreadCount > 0 ? -1 : 1;
+          }
+          return b.lastAt - a.lastAt;
+        });
+        return list;
+      }
+
+      function renderGlobalChatHubList() {
+        const listEl = document.getElementById("gChatHubList");
+        const pillEl = document.getElementById("gChatHubCountPill");
+        const unreadBtn = document.getElementById("btnGChatTabUnread");
+        if (!listEl) return;
+
+        const allConvs = getGlobalActiveChatConversations();
+        const unreadRooms = allConvs.filter(c => c.unreadCount > 0).length;
+        if (pillEl) pillEl.textContent = String(allConvs.length);
+        if (unreadBtn) unreadBtn.textContent = unreadRooms > 0 ? `Chưa đọc (${unreadRooms})` : "Chưa đọc";
+
+        const q = (document.getElementById("gChatHubSearchInput")?.value || "").trim().toLowerCase();
+        const items = allConvs.filter(c => {
+          if (gChatHubFilter === "unread" && c.unreadCount <= 0) return false;
+          if (!q) return true;
+          const hay = [
+            c.task.project,
+            c.task.issue,
+            c.task.priority,
+            c.meta.lastSenderName,
+            c.meta.lastPreview
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (!items.length) {
+          listEl.innerHTML = `
+            <div style="text-align:center; padding:34px 16px; color:#64748b; font-size:12.5px;">
+              <i class="fa-regular fa-comment-dots" style="font-size:28px; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
+              ${gChatHubFilter === "unread"
+                ? "Không có tin nhắn chưa đọc nào."
+                : (q ? "Không tìm thấy cuộc trò chuyện phù hợp." : "Chưa có Task nào có tin nhắn trao đổi.")}
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = items.map(c => {
+          const t = c.task;
+          const m = c.meta;
+          const isUnread = c.unreadCount > 0;
+          const projHtml = t.project
+            ? `<span class="g-chat-badge" style="${getGlobalProjectBadgeStyle(t.project)}"><i class="fa-solid fa-folder" style="font-size:9px;"></i> ${escGlobalHtml(t.project)}</span>`
+            : "";
+          const pKey = String(t.priority || "P3").toLowerCase();
+          const prioCls = ["p1", "p2", "p3"].includes(pKey) ? pKey : "p3";
+          const prioHtml = `<span class="g-chat-badge ${prioCls}">${escGlobalHtml(t.priority || "P3")}</span>`;
+          const statusHtml = String(t.status || "").toLowerCase() === "done"
+            ? `<span class="g-chat-badge done">Done</span>`
+            : "";
+          const senderPrefix = m.lastSenderName ? `<b>${escGlobalHtml(m.lastSenderName)}:</b> ` : "";
+          const preview = escGlobalHtml(m.lastPreview || "Tin nhắn mới");
+          const rightMeta = isUnread
+            ? `<span class="g-chat-hub-unread-pill">${c.unreadCount > 99 ? "99+" : c.unreadCount}</span>`
+            : `<span class="g-chat-hub-msg-count">${m.count} tin</span>`;
+
+          return `
+            <button type="button" class="g-chat-hub-item ${isUnread ? 'unread' : ''}" data-chat-tid="${escGlobalHtml(c.taskId)}">
+              <div class="g-chat-hub-item-top">
+                <div class="g-chat-hub-item-badges">${projHtml}${prioHtml}${statusHtml}</div>
+                <span class="g-chat-hub-time">${formatRelChatTime(c.lastAt)}</span>
+              </div>
+              <div class="g-chat-hub-issue" title="${escGlobalHtml(t.issue)}">${escGlobalHtml(t.issue)}</div>
+              <div class="g-chat-hub-item-bot">
+                <div class="g-chat-hub-preview">${senderPrefix}${preview}</div>
+                ${rightMeta}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll(".g-chat-hub-item[data-chat-tid]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tid = btn.getAttribute("data-chat-tid");
+            closeGlobalChatHub();
+            jumpToTaskChat(tid);
+          });
+        });
+      }
+
+      function updateGlobalChatBubble(meta) {
+        if (meta && typeof meta === "object") gLatestChatMeta = meta;
+        const fab = document.getElementById("gChatFab");
+        const badge = document.getElementById("gChatFabBadge");
+        if (!fab || !badge) return;
+
+        const convs = getGlobalActiveChatConversations();
+        const totalUnread = convs.reduce((sum, c) => sum + c.unreadCount, 0);
+        const unreadRooms = convs.filter(c => c.unreadCount > 0).length;
+
+        if (totalUnread > 0) {
+          badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+          badge.classList.add("show");
+          fab.classList.add("has-unread");
+          fab.title = `Có ${totalUnread} tin nhắn chưa đọc ở ${unreadRooms} cuộc trò chuyện`;
+        } else {
+          badge.classList.remove("show");
+          badge.textContent = "";
+          fab.classList.remove("has-unread");
+          fab.title = convs.length > 0
+            ? `Bong bóng chat (${convs.length} cuộc trò chuyện có tin nhắn)`
+            : "Bong bóng chat (Chưa có cuộc trò chuyện nào)";
+        }
+
+        if (document.getElementById("gChatHubPopover")?.classList.contains("show")) {
+          renderGlobalChatHubList();
+        }
+      }
+
+      function closeGlobalChatHub() {
+        document.getElementById("gChatHubPopover")?.classList.remove("show");
+      }
+
+      function initGlobalChatBubbleControls() {
+        const fab = document.getElementById("gChatFab");
+        const pop = document.getElementById("gChatHubPopover");
+        const closeBtn = document.getElementById("btnCloseGlobalChatHub");
+        const tabAll = document.getElementById("btnGChatTabAll");
+        const tabUnread = document.getElementById("btnGChatTabUnread");
+        const searchInp = document.getElementById("gChatHubSearchInput");
+
+        fab?.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (!pop) return;
+          const show = !pop.classList.contains("show");
+          pop.classList.toggle("show", show);
+          if (show) {
+            renderGlobalChatHubList();
+            setTimeout(() => searchInp?.focus(), 60);
+            await ensureTasksCachedForHub();
+            renderGlobalChatHubList();
+          }
+        });
+
+        pop?.addEventListener("click", (e) => e.stopPropagation());
+        closeBtn?.addEventListener("click", closeGlobalChatHub);
+
+        tabAll?.addEventListener("click", () => {
+          gChatHubFilter = "all";
+          tabAll.classList.add("active");
+          tabUnread?.classList.remove("active");
+          renderGlobalChatHubList();
+        });
+
+        tabUnread?.addEventListener("click", () => {
+          gChatHubFilter = "unread";
+          tabUnread.classList.add("active");
+          tabAll?.classList.remove("active");
+          renderGlobalChatHubList();
+        });
+
+        searchInp?.addEventListener("input", renderGlobalChatHubList);
+
+        document.addEventListener("click", (e) => {
+          if (pop && pop.classList.contains("show") && !pop.contains(e.target) && (!fab || !fab.contains(e.target))) {
+            closeGlobalChatHub();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && pop && pop.classList.contains("show")) {
+            closeGlobalChatHub();
+          }
+        });
+
+        updateGlobalChatBubble(gLatestChatMeta);
+      }
+
       function bindIframeActivity() {
         document.querySelectorAll(".tab-frame").forEach(frame => {
           const attach = () => {
@@ -5416,6 +6101,10 @@
               ["mousemove", "mousedown", "keydown"].forEach(ev => {
                 frame.contentWindow?.addEventListener(ev, markUserActive, { passive: true });
               });
+              frame.contentWindow?.addEventListener("mousedown", () => {
+                const pop = document.getElementById("gChatHubPopover");
+                if (pop && pop.classList.contains("show")) closeGlobalChatHub();
+              }, { passive: true });
             } catch (_) {}
           };
           attach();
@@ -5440,6 +6129,7 @@
           const meta = d.meta;
           try { localStorage.setItem(CHAT_META_LS_KEY, JSON.stringify(meta)); } catch (_) {}
           updateSidebarUnreadIndicator(meta);
+          updateGlobalChatBubble(meta);
 
           // Push directly to Task Pending iframe so iframe needs ZERO duplicate meta polling!
           try {
@@ -5492,6 +6182,22 @@
           try {
             const meta = JSON.parse(localStorage.getItem(CHAT_META_LS_KEY) || "{}");
             updateSidebarUnreadIndicator(meta);
+            updateGlobalChatBubble(meta);
+          } catch (_) {}
+        } else if (e.data && e.data.type === "TASK_CHAT_OVERLAY_STATE") {
+          document.body.classList.toggle("task-has-due-btn", Boolean(e.data.hasDueBtn));
+          document.body.classList.toggle("task-due-sidebar-open", Boolean(e.data.sidebarOpen));
+          document.body.classList.toggle("task-chat-drawer-open", Boolean(e.data.chatDrawerOpen));
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (!e.key) return;
+        if (e.key === CHAT_META_LS_KEY || e.key === "app_tasks_data" || e.key === "app_projects_data" || e.key === "dms_current_member" || e.key === "app_user_name" || e.key.startsWith("dms_chat_read_")) {
+          try {
+            const meta = JSON.parse(localStorage.getItem(CHAT_META_LS_KEY) || "{}");
+            updateSidebarUnreadIndicator(meta);
+            updateGlobalChatBubble(meta);
           } catch (_) {}
         }
       });
@@ -5511,7 +6217,9 @@
       } catch (_) {}
 
       document.addEventListener("DOMContentLoaded", () => {
+        initGlobalChatBubbleControls();
         bindIframeActivity();
+        ensureTasksCachedForHub().then(() => updateGlobalChatBubble());
         checkChatMetaAndNotify();
         // Unified single background poller: every 50s ONLY when visible & user not idle
         setInterval(() => {
