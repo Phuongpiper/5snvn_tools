@@ -7136,14 +7136,31 @@
       try {
         if (window.parent && window.parent !== window) {
           const trigger = document.getElementById("dueAlertTrigger");
+          const sidebarEl = document.getElementById("dueSidebar");
           const hasDueBtn = !!(trigger && trigger.style.display && trigger.style.display !== "none");
           const sidebarOpen = document.body.classList.contains("sidebar-open");
           const chatDrawerOpen = document.body.classList.contains("has-tchat-drawer-open");
+          const sbWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+          let alignedRight = 22 + sbWidth;
+          let alignedBottom = 85;
+          if (hasDueBtn) {
+            const trRect = trigger.getBoundingClientRect();
+            if (trRect.width > 0) {
+              alignedRight = Math.max(22, Math.round(window.innerWidth - trRect.right));
+              alignedBottom = Math.max(85, Math.round(window.innerHeight - trRect.top + 12));
+            }
+          } else if (sidebarOpen && sidebarEl) {
+            const sbCssW = window.innerWidth <= 900 ? 260 : (window.innerWidth <= 1280 ? 280 : 295);
+            alignedRight = sbCssW + 22 + sbWidth;
+            alignedBottom = 24;
+          }
           window.parent.postMessage({
             type: "TASK_CHAT_OVERLAY_STATE",
             hasDueBtn,
             sidebarOpen,
-            chatDrawerOpen
+            chatDrawerOpen,
+            alignedRight,
+            alignedBottom
           }, "*");
         }
       } catch (_) {}
@@ -7157,6 +7174,7 @@
       if (fab) fab.classList.toggle("has-due-btn", hasDueBtn);
       if (pop) pop.classList.toggle("has-due-btn", hasDueBtn);
       notifyParentChatOverlayState();
+      setTimeout(notifyParentChatOverlayState, 320);
     }
 
     function updateChatHubBubble() {

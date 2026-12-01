@@ -1196,15 +1196,15 @@
       ═══════════════════════════════════════════════════════ */
     .g-chat-fab {
       position: fixed;
-      bottom: 24px;
-      right: 22px;
+      bottom: var(--gchat-bottom, 24px);
+      right: var(--gchat-right, 34px);
       width: 48px;
       height: 48px;
       border-radius: 50%;
       background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
       color: #ffffff;
-      border: 2px solid #ffffff;
-      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38);
+      border: none;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.38);
       cursor: pointer;
       z-index: 9450;
       display: flex;
@@ -1215,15 +1215,17 @@
     }
 
     body.on-task-pending-tab.task-has-due-btn .g-chat-fab {
-      bottom: 145px;
+      bottom: var(--gchat-task-bottom, 145px);
+      right: var(--gchat-task-right, 39px);
     }
 
     body.on-task-pending-tab:not(.task-has-due-btn) .g-chat-fab {
       bottom: 24px;
+      right: var(--gchat-task-right, 39px);
     }
 
     body.on-task-pending-tab.task-due-sidebar-open .g-chat-fab {
-      right: 317px;
+      right: var(--gchat-task-right, 334px);
       bottom: 24px;
     }
 
@@ -1272,8 +1274,8 @@
 
     .g-chat-hub-popover {
       position: fixed;
-      bottom: 24px;
-      right: 80px;
+      bottom: var(--gchat-bottom, 24px);
+      right: calc(var(--gchat-right, 34px) + 58px);
       width: 390px;
       max-width: calc(100vw - 96px);
       max-height: min(540px, calc(100vh - 110px));
@@ -1290,11 +1292,17 @@
     }
 
     body.on-task-pending-tab.task-has-due-btn .g-chat-hub-popover {
-      bottom: 145px;
+      bottom: var(--gchat-task-bottom, 145px);
+      right: calc(var(--gchat-task-right, 39px) + 58px);
+    }
+
+    body.on-task-pending-tab:not(.task-has-due-btn) .g-chat-hub-popover {
+      bottom: 24px;
+      right: calc(var(--gchat-task-right, 39px) + 58px);
     }
 
     body.on-task-pending-tab.task-due-sidebar-open .g-chat-hub-popover {
-      right: 375px;
+      right: calc(var(--gchat-task-right, 334px) + 58px);
       bottom: 24px;
     }
 
@@ -6188,6 +6196,12 @@
           document.body.classList.toggle("task-has-due-btn", Boolean(e.data.hasDueBtn));
           document.body.classList.toggle("task-due-sidebar-open", Boolean(e.data.sidebarOpen));
           document.body.classList.toggle("task-chat-drawer-open", Boolean(e.data.chatDrawerOpen));
+          if (typeof e.data.alignedRight === "number" && e.data.alignedRight > 0) {
+            document.documentElement.style.setProperty("--gchat-task-right", e.data.alignedRight + "px");
+          }
+          if (typeof e.data.alignedBottom === "number" && e.data.alignedBottom > 0) {
+            document.documentElement.style.setProperty("--gchat-task-bottom", e.data.alignedBottom + "px");
+          }
         }
       });
 
