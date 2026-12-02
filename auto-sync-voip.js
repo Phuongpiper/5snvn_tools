@@ -1,5 +1,5 @@
 // auto-sync-voip.js - Tự động đồng bộ cuộc gọi Voip24h & Ticket Chatbox AI lên Cloudflare R2 theo chu kỳ
-try { require("dotenv").config(); } catch (_) {}
+try { require("dotenv").config(); } catch (_) { }
 try {
   const fs = require("fs");
   const path = require("path");
@@ -17,7 +17,7 @@ try {
       }
     }
   }
-} catch (_) {}
+} catch (_) { }
 
 const voipHandler = require('./api/voip24h-calls.js');
 const { syncHelpdeskTickets } = require('./api/helpdesk-tickets.js');
@@ -81,9 +81,9 @@ async function runSyncOnce() {
           url: '/api/voip24h-calls?sync=1&did=all&_t=' + Date.now()
         };
         const res = {
-          setHeader: () => {},
-          status: function() { return this; },
-          json: function(data) {
+          setHeader: () => { },
+          status: function () { return this; },
+          json: function (data) {
             if (data && data.status === "success") {
               const total = data.total || 0;
               const latestCall = data.calls?.[0];
@@ -126,7 +126,7 @@ async function runSyncOnce() {
 }
 
 console.log("=======================================================");
-console.log("   DMS HUB - DỊCH VỤ TỰ ĐỘNG ĐỒNG BỘ VOIP & TICKET AI");
+console.log("  HUB - DỊCH VỤ TỰ ĐỘNG ĐỒNG BỘ VOIP & TICKET AI");
 console.log("=======================================================");
 console.log(`- Chu kỳ đồng bộ: MỖI ${intervalMinutes} PHÚT (1 TIẾNG / LẦN)`);
 console.log(`- Dữ liệu đồng bộ: Cuộc gọi Voip24h (Tất cả đầu số) & Ticket Chatbox AI`);

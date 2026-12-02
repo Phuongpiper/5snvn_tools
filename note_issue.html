@@ -3477,27 +3477,60 @@
     .table-stitch-stats tr.call-row-other-proj td {
       background: #f0f9ff !important;
     }
+
     .table-stitch-stats tr.call-row-other-proj:hover td {
       background: #e0f2fe !important;
     }
+
     .table-stitch-stats tr.call-row-other-proj td:first-child {
       border-left: 4px solid #38bdf8 !important;
     }
 
     /* ── PHÂN TRANG ── */
     .voip-page-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 30px; height: 30px; padding: 0 8px;
-      border: 1px solid #e2e8f0; border-radius: 6px;
-      background: #fff; color: var(--text-main);
-      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
       transition: all 0.15s;
     }
-    .voip-page-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
-    .voip-page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .voip-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .voip-page-btn.page-ellipsis { border: none; background: transparent; cursor: default; color: #94a3b8; min-width: 24px; }
-    .voip-page-btn.page-ellipsis:hover { background: transparent; }
+
+    .voip-page-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .voip-page-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .voip-page-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .voip-page-btn.page-ellipsis {
+      border: none;
+      background: transparent;
+      cursor: default;
+      color: #94a3b8;
+      min-width: 24px;
+    }
+
+    .voip-page-btn.page-ellipsis:hover {
+      background: transparent;
+    }
 
     .voip-note-badge {
       display: inline-flex;
@@ -3964,7 +3997,8 @@
     <div class="header-actions">
       <!-- Project Selector Chip & Dropdown (Stitch Design) -->
       <div class="project-picker-wrapper" id="projectPickerWrapper">
-        <div class="user-project-chip" id="userProjectChip" role="button" tabindex="0" title="Bấm để chọn dự án đang làm việc">
+        <div class="user-project-chip" id="userProjectChip" role="button" tabindex="0"
+          title="Bấm để chọn dự án đang làm việc">
           <span class="user-chip-icon" id="userProjChipIcon"><i class="fa-solid fa-diagram-project"></i></span>
           <div class="user-chip-text">
             <span class="user-chip-code">DỰ ÁN</span>
@@ -3977,7 +4011,8 @@
         </div>
 
         <!-- Hidden select to keep 100% backward compatibility -->
-        <select id="headerProjectSelect" class="header-project-select" style="display: none;" title="Chọn dự án đang làm việc">
+        <select id="headerProjectSelect" class="header-project-select" style="display: none;"
+          title="Chọn dự án đang làm việc">
         </select>
 
         <!-- Floating Dropdown Card (Stitch design) -->
@@ -3996,7 +4031,8 @@
 
           <div class="project-dropdown-footer">
             <span class="project-dropdown-count" id="projectDropdownCount">8 dự án</span>
-            <a href="javascript:void(0)" class="project-dropdown-manage-link" id="btnManageProjects">Quản lý dự án &rarr;</a>
+            <a href="javascript:void(0)" class="project-dropdown-manage-link" id="btnManageProjects">Quản lý dự án
+              &rarr;</a>
           </div>
         </div>
       </div>
@@ -4122,10 +4158,8 @@
                   <div class="field-hint-chip" id="hintNvbh"></div>
                   <!-- Badge toggle NVBH Lookup — luôn có trong DOM, JS control display/text -->
                   <div id="nvbhLookupBadge" style="display:none; margin-top:4px;">
-                    <button type="button" id="btnNvbhLookupToggle"
-                      onclick="toggleNvbhLookup()"
-                      title="Bật/Tắt tính năng Lookup Mã NVBH ↔ NPP cho dự án hiện tại"
-                      style="
+                    <button type="button" id="btnNvbhLookupToggle" onclick="toggleNvbhLookup()"
+                      title="Bật/Tắt tính năng Lookup Mã NVBH ↔ NPP cho dự án hiện tại" style="
                         display:inline-flex;align-items:center;gap:5px;
                         border:1px solid #a78bfa;border-radius:99px;
                         background:#ede9fe;color:#6d28d9;
@@ -4470,7 +4504,8 @@
                   id="cntChatboxNoted">0</span>)
               </button>
               <button type="button" class="preset-pill" id="btnFilterChatboxPending"
-                onclick="setStatsChatboxFilter('pending')" title="Chỉ xem issue có ticket Chatbox AI đang Pending (chưa đóng)">
+                onclick="setStatsChatboxFilter('pending')"
+                title="Chỉ xem issue có ticket Chatbox AI đang Pending (chưa đóng)">
                 <i class="fa-solid fa-clock-rotate-left" style="color:#f97316;"></i> Đang Pending (<span
                   id="cntChatboxPending">0</span>)
               </button>
@@ -4695,37 +4730,53 @@
                 style="font-size:11px; font-weight:700; color:#0284c7; text-transform:uppercase; display:inline-flex; align-items:center; gap:4px;">
                 <i class="fa-solid fa-sim-card"></i> Đầu số:
               </span>
-              <div class="voip-did-multiselect" id="voipDidMultiSelectWrap" style="position:relative; display:inline-block;">
-                <button type="button" id="voipDidMultiSelectBtn" class="voip-did-select-btn" onclick="toggleVoipDidDropdown(event)"
-                  title="Nhấn để chọn một hoặc nhiều đầu số">
-                  <span id="voipDidMultiSelectLabel" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-flex; align-items:center; max-width:210px;">Tất cả đầu số</span>
-                  <i class="fa-solid fa-chevron-down" id="voipDidDropdownIcon" style="font-size:10px; color:var(--text-muted); transition:transform 0.2s; flex-shrink:0;"></i>
+              <div class="voip-did-multiselect" id="voipDidMultiSelectWrap"
+                style="position:relative; display:inline-block;">
+                <button type="button" id="voipDidMultiSelectBtn" class="voip-did-select-btn"
+                  onclick="toggleVoipDidDropdown(event)" title="Nhấn để chọn một hoặc nhiều đầu số">
+                  <span id="voipDidMultiSelectLabel"
+                    style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-flex; align-items:center; max-width:210px;">Tất
+                    cả đầu số</span>
+                  <i class="fa-solid fa-chevron-down" id="voipDidDropdownIcon"
+                    style="font-size:10px; color:var(--text-muted); transition:transform 0.2s; flex-shrink:0;"></i>
                 </button>
                 <select id="voipSelectDid" style="display:none;"></select>
                 <!-- Dropdown Menu -->
                 <div id="voipDidDropdownMenu" class="voip-did-dropdown-menu" onclick="event.stopPropagation()">
-                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; gap:4px;">
-                    <button type="button" onclick="selectVoipDidQuick('all')" style="padding:3px 7px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #bae6fd; background:#f0f9ff; color:#0284c7; cursor:pointer;" title="Xem tất cả cuộc gọi toàn hệ thống">
+                  <div
+                    style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; gap:4px;">
+                    <button type="button" onclick="selectVoipDidQuick('all')"
+                      style="padding:3px 7px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #bae6fd; background:#f0f9ff; color:#0284c7; cursor:pointer;"
+                      title="Xem tất cả cuộc gọi toàn hệ thống">
                       <i class="fa-solid fa-asterisk"></i> Tất cả
                     </button>
-                    <button type="button" id="btnVoipQuickProj" onclick="selectVoipDidQuick('project')" style="padding:3px 7px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; cursor:pointer;" title="Chỉ chọn các đầu số của dự án hiện tại">
+                    <button type="button" id="btnVoipQuickProj" onclick="selectVoipDidQuick('project')"
+                      style="padding:3px 7px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; cursor:pointer;"
+                      title="Chỉ chọn các đầu số của dự án hiện tại">
                       <i class="fa-solid fa-folder-open"></i> Dự án này
                     </button>
-                    <button type="button" onclick="selectVoipDidQuick('clear')" style="padding:3px 7px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #fecaca; background:#fff1f2; color:#b91c1c; cursor:pointer;" title="Bỏ chọn">
+                    <button type="button" onclick="selectVoipDidQuick('clear')"
+                      style="padding:3px 7px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #fecaca; background:#fff1f2; color:#b91c1c; cursor:pointer;"
+                      title="Bỏ chọn">
                       <i class="fa-solid fa-xmark"></i> Bỏ chọn
                     </button>
                   </div>
                   <div style="position:relative; margin-bottom:8px;">
-                    <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); font-size:11px; color:#94a3b8;"></i>
-                    <input type="text" id="voipDidSearchInput" oninput="filterVoipDidList()" placeholder="Tìm đầu số, tên dự án..."
+                    <i class="fa-solid fa-magnifying-glass"
+                      style="position:absolute; left:8px; top:50%; transform:translateY(-50%); font-size:11px; color:#94a3b8;"></i>
+                    <input type="text" id="voipDidSearchInput" oninput="filterVoipDidList()"
+                      placeholder="Tìm đầu số, tên dự án..."
                       style="width:100%; box-sizing:border-box; padding:4px 8px 4px 26px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:5px; outline:none; font-family:inherit;">
                   </div>
-                  <div id="voipDidOptionsList" style="overflow-y:auto; max-height:240px; display:flex; flex-direction:column; gap:2px; padding-right:2px;">
+                  <div id="voipDidOptionsList"
+                    style="overflow-y:auto; max-height:240px; display:flex; flex-direction:column; gap:2px; padding-right:2px;">
                     <!-- Rendered dynamically -->
                   </div>
-                  <div style="margin-top:6px; padding-top:6px; border-top:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+                  <div
+                    style="margin-top:6px; padding-top:6px; border-top:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; font-size:11px; color:var(--text-muted);">
                     <span id="voipDidCountText">Đang chọn: Tất cả</span>
-                    <button type="button" onclick="closeVoipDidDropdown()" style="padding:2px 8px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer;">
+                    <button type="button" onclick="closeVoipDidDropdown()"
+                      style="padding:2px 8px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer;">
                       Xong
                     </button>
                   </div>
@@ -4924,7 +4975,8 @@
           </table>
         </div>
         <!-- PHÂN TRANG -->
-        <div id="voipPagination" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 4px 2px;">
+        <div id="voipPagination"
+          style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 4px 2px;">
           <span id="voipPaginationInfo" style="font-size:12px; color:var(--text-muted);"></span>
           <div id="voipPaginationBtns" style="display:flex; align-items:center; gap:4px;"></div>
         </div>
@@ -4979,25 +5031,31 @@
 
         <div
           style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); font-size:12px; color:var(--text-muted); flex-wrap:wrap; gap:8px;">
-                  <!-- BỘ LỌC DỰ ÁN CHO BÁO CÁO (CHO PHÉP CHỌN NHIỀU DỰ ÁN) -->
-        <div class="report-project-filter-row">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12px; font-weight:700; color:#4f46e5; text-transform:uppercase; display:inline-flex; align-items:center; gap:5px;">
-              <i class="fa-solid fa-layer-group"></i> Lọc Dự án:
-            </span>
-            <div id="reportProjectFilterContainer" style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <!-- Dynamic pills rendered by renderReportProjectFilters() -->
+          <!-- BỘ LỌC DỰ ÁN CHO BÁO CÁO (CHO PHÉP CHỌN NHIỀU DỰ ÁN) -->
+          <div class="report-project-filter-row">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span
+                style="font-size:12px; font-weight:700; color:#4f46e5; text-transform:uppercase; display:inline-flex; align-items:center; gap:5px;">
+                <i class="fa-solid fa-layer-group"></i> Lọc Dự án:
+              </span>
+              <div id="reportProjectFilterContainer"
+                style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <!-- Dynamic pills rendered by renderReportProjectFilters() -->
+              </div>
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
+              <span style="color:var(--text-muted); font-size:11.5px;">Đang chọn: <strong
+                  id="reportFilterProjectStatusText" style="color:#4f46e5; font-weight:700;">Tất cả dự
+                  án</strong></span>
+              <button type="button" id="btnResetReportProjectFilter" onclick="resetReportProjectFilter()"
+                style="display:none; padding:3px 9px; font-size:11px; font-weight:600; color:#ef4444; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; cursor:pointer;"
+                title="Bỏ lọc và xem toàn bộ">
+                <i class="fa-solid fa-rotate-left"></i> Xem tất cả
+              </button>
             </div>
           </div>
-          <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
-            <span style="color:var(--text-muted); font-size:11.5px;">Đang chọn: <strong id="reportFilterProjectStatusText" style="color:#4f46e5; font-weight:700;">Tất cả dự án</strong></span>
-            <button type="button" id="btnResetReportProjectFilter" onclick="resetReportProjectFilter()" style="display:none; padding:3px 9px; font-size:11px; font-weight:600; color:#ef4444; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; cursor:pointer;" title="Bỏ lọc và xem toàn bộ">
-              <i class="fa-solid fa-rotate-left"></i> Xem tất cả
-            </button>
-          </div>
-        </div>
 
-<div>
+          <div>
             <i class="fa-regular fa-clock"></i> Cập nhật gần nhất: <span id="reportLastUpdatedText"
               style="font-weight:700; color:var(--text-main);">Chưa cập nhật</span>
           </div>
@@ -5467,7 +5525,8 @@
   <div class="member-modal-backdrop" id="voipDidConfigModalBackdrop"
     onclick="if(event.target===this) closeVoipDidConfigModal()">
     <div class="member-modal-box" style="max-width: 680px; width: 95%;">
-      <div class="member-modal-header" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff;">
+      <div class="member-modal-header"
+        style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff;">
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="member-modal-header-icon"
             style="background: rgba(255, 255, 255, 0.2); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); color:#fff;">
@@ -5481,36 +5540,55 @@
                 <i class="fa-solid fa-cloud"></i> Đám mây R2
               </span>
             </div>
-            <p style="margin:2px 0 0; color:#e0f2fe; font-size:12px;">Thiết lập danh sách đầu số VoIP cho từng dự án · Cho phép để trống (null = Tất cả đầu số)</p>
+            <p style="margin:2px 0 0; color:#e0f2fe; font-size:12px;">Thiết lập danh sách đầu số VoIP cho từng dự án ·
+              Cho phép để trống (null = Tất cả đầu số)</p>
           </div>
         </div>
-        <button type="button" class="member-modal-close-btn" onclick="closeVoipDidConfigModal()" title="Đóng" style="color:#fff;">
+        <button type="button" class="member-modal-close-btn" onclick="closeVoipDidConfigModal()" title="Đóng"
+          style="color:#fff;">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <div class="member-modal-body"
         style="padding: 18px 22px; max-height: 70vh; display: flex; flex-direction: column; gap: 14px; overflow-y:auto;">
-        
+
         <!-- Hướng dẫn quy tắc cấu hình -->
-        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:var(--radius-md); padding:12px 14px; font-size:12px; color:#0369a1; line-height:1.6;">
+        <div
+          style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:var(--radius-md); padding:12px 14px; font-size:12px; color:#0369a1; line-height:1.6;">
           <div style="font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
             <i class="fa-solid fa-circle-info"></i> Quy tắc cấu hình đầu số:
           </div>
-          • <strong>Để trống (null):</strong> Dự án sẽ nhận <strong>Tất cả đầu số</strong>, không bị lọc hay giới hạn cuộc gọi.<br>
-          • <strong>Nhiều đầu số:</strong> Nhập các số cách nhau bởi dấu phẩy (VD: <code>02873065650, 02873099980</code>).<br>
-          • <strong>Đầu số đầu tiên</strong> trong danh sách sẽ được làm <em>Đầu số chính</em> hiển thị mặc định của dự án.
+          • <strong>Để trống (null):</strong> Dự án sẽ nhận <strong>Tất cả đầu số</strong>, không bị lọc hay giới hạn
+          cuộc gọi.<br>
+          • <strong>Nhiều đầu số:</strong> Nhập các số cách nhau bởi dấu phẩy (VD:
+          <code>02873065650, 02873099980</code>).<br>
+          • <strong>Đầu số đầu tiên</strong> trong danh sách sẽ được làm <em>Đầu số chính</em> hiển thị mặc định của dự
+          án.
         </div>
 
         <!-- Thanh chèn nhanh các đầu số đã phát hiện -->
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-sm); padding:8px 12px;">
+        <div
+          style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-sm); padding:8px 12px;">
           <span style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
             <i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> Chèn nhanh:
           </span>
-          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873065650')" title="Thêm 02873065650" style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+ 02873065650</button>
-          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873099980')" title="Thêm 02873099980" style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+ 02873099980</button>
-          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873095950')" title="Thêm 02873095950" style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+ 02873095950</button>
-          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873098989')" title="Thêm 02873098989" style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+ 02873098989</button>
+          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873065650')"
+            title="Thêm 02873065650"
+            style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+
+            02873065650</button>
+          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873099980')"
+            title="Thêm 02873099980"
+            style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+
+            02873099980</button>
+          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873095950')"
+            title="Thêm 02873095950"
+            style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+
+            02873095950</button>
+          <button type="button" class="btn-stats-tool" onclick="appendDidToActiveInput('02873098989')"
+            title="Thêm 02873098989"
+            style="padding:2px 8px; font-size:11px; font-weight:700; font-family:var(--font-mono);">+
+            02873098989</button>
         </div>
 
         <!-- Danh sách cấu hình từng dự án -->
@@ -5579,7 +5657,7 @@
       <div class="member-modal-footer"
         style="padding: 12px 22px; background: #fafbfc; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <a id="btnOpenHelpdeskWeb" href="https://helpdesk.ai-audit-test.online/helpdesk/tickets" target="_blank"
+          <a id="btnOpenHelpdeskWeb" href="http://agatewayi.5svisions.com:7777/helpdesk/tickets" target="_blank"
             class="btn-stats-tool primary" style="padding:6px 14px; font-size:12.5px; text-decoration:none;">
             <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở trên Chatbox AI Helpdesk
           </a>
@@ -5699,15 +5777,20 @@
               <span style="font-size:13px; font-weight:800; color:#4338ca; display:flex; align-items:center; gap:6px;">
                 <i class="fa-solid fa-keyboard" style="color:#6366f1;"></i> Cách 3: Gán mã Ticket thủ công
               </span>
-              <span style="font-size:10px; font-weight:800; background:#e0e7ff; color:#4338ca; padding:2px 7px; border-radius:6px;">Trực tiếp</span>
+              <span
+                style="font-size:10px; font-weight:800; background:#e0e7ff; color:#4338ca; padding:2px 7px; border-radius:6px;">Trực
+                tiếp</span>
             </div>
             <p style="font-size:12px; color:#475569; margin:0; line-height:1.4;">
-              Nếu bạn đã tạo ticket trên Chatbox hoặc có sẵn mã Ticket từ trước, hãy nhập mã vào đây để gán trực tiếp vào Issue:
+              Nếu bạn đã tạo ticket trên Chatbox hoặc có sẵn mã Ticket từ trước, hãy nhập mã vào đây để gán trực tiếp
+              vào Issue:
             </p>
             <div style="display:flex; gap:8px; align-items:center;">
               <div style="position:relative; flex:1;">
-                <span style="position:absolute; left:11px; top:50%; transform:translateY(-50%); font-weight:800; color:#6366f1; font-size:14px; font-family:var(--font-mono);">#</span>
-                <input type="text" id="inputManualTicketId" class="form-control-studio" placeholder="Ví dụ: 14120 hoặc #14120"
+                <span
+                  style="position:absolute; left:11px; top:50%; transform:translateY(-50%); font-weight:800; color:#6366f1; font-size:14px; font-family:var(--font-mono);">#</span>
+                <input type="text" id="inputManualTicketId" class="form-control-studio"
+                  placeholder="Ví dụ: 14120 hoặc #14120"
                   style="padding-left:26px; font-family:var(--font-mono); font-size:13px; font-weight:700; width:100%; border:1.5px solid #c7d2fe; border-radius:6px; background:#fff;"
                   onkeydown="if(event.key==='Enter') saveManualTicketIdForIssue()" />
               </div>
@@ -5715,7 +5798,8 @@
                 style="padding:8px 14px; font-size:12.5px; font-weight:700; background:#6366f1; border-color:#4f46e5; color:#fff; white-space:nowrap;">
                 <i class="fa-solid fa-check"></i> Gán mã Ticket
               </button>
-              <button type="button" id="btnRemoveManualTicketId" class="btn-stats-tool" onclick="removeManualTicketIdForIssue()"
+              <button type="button" id="btnRemoveManualTicketId" class="btn-stats-tool"
+                onclick="removeManualTicketIdForIssue()"
                 style="display:none; padding:8px 10px; font-size:12px; color:#dc2626; border-color:#fecaca; background:#fee2e2; white-space:nowrap;"
                 title="Gỡ mã Ticket đã gán khỏi Issue này">
                 <i class="fa-solid fa-trash-can"></i> Gỡ
@@ -5759,14 +5843,14 @@
         </button>
       </div>
 
-      <div class="member-modal-body" style="padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0;">
+      <div class="member-modal-body"
+        style="padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0;">
 
         <!-- Tab chọn dự án & Nút chỉnh sửa gom gọn -->
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <div id="setupProjectTabs" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-            <button type="button" id="setupTabAddBtn" onclick="openSetupProjectCreate()"
-              title="Thêm cấu hình dự án mới"
+            <button type="button" id="setupTabAddBtn" onclick="openSetupProjectCreate()" title="Thêm cấu hình dự án mới"
               style="width:28px; height:28px; border-radius:50%; border:2px dashed #94a3b8; background:transparent; color:#64748b; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;"
               onmouseover="this.style.borderColor='#0284c7';this.style.color='#0284c7';this.style.background='#f0f9ff';"
               onmouseout="this.style.borderColor='#94a3b8';this.style.color='#64748b';this.style.background='transparent';">+</button>
@@ -5806,7 +5890,8 @@
                 </td>
                 <td style="padding: 11px 14px; text-align: right; width: 90px;">
                   <button type="button" class="btn-copy-chip"
-                    onclick="copySetupField(document.getElementById('setupDeviceServerUrl').textContent, 'Server URL')" title="Sao chép Server URL">
+                    onclick="copySetupField(document.getElementById('setupDeviceServerUrl').textContent, 'Server URL')"
+                    title="Sao chép Server URL">
                     <i class="fa-regular fa-copy"></i> Copy
                   </button>
                 </td>
@@ -5823,7 +5908,8 @@
                   <span id="setupDeviceCompanyCd">C_NES_VNM</span>
                 </td>
                 <td style="padding: 11px 14px; text-align: right;">
-                  <button type="button" class="btn-copy-chip" onclick="copySetupField(document.getElementById('setupDeviceCompanyCd').textContent, 'Company CD')"
+                  <button type="button" class="btn-copy-chip"
+                    onclick="copySetupField(document.getElementById('setupDeviceCompanyCd').textContent, 'Company CD')"
                     title="Sao chép Company CD">
                     <i class="fa-regular fa-copy"></i> Copy
                   </button>
@@ -5850,8 +5936,8 @@
               </tr>
 
               <!-- Row 4: Pass -->
-              <tr style="border-bottom: 1px solid #e2e8f0; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'"
-                onmouseout="this.style.background='transparent'">
+              <tr style="border-bottom: 1px solid #e2e8f0; transition: background 0.15s ease;"
+                onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
                 <td style="padding: 11px 14px; font-weight: 700; color: #334155; border-right: 1px solid #e2e8f0;">
                   Pass
                 </td>
@@ -5859,7 +5945,8 @@
                   <span id="setupDevicePass">NPage@0101</span>
                 </td>
                 <td style="padding: 11px 14px; text-align: right;">
-                  <button type="button" class="btn-copy-chip" onclick="copySetupField(document.getElementById('setupDevicePass').textContent, 'Mật khẩu Pass')"
+                  <button type="button" class="btn-copy-chip"
+                    onclick="copySetupField(document.getElementById('setupDevicePass').textContent, 'Mật khẩu Pass')"
                     title="Sao chép Mật khẩu">
                     <i class="fa-regular fa-copy"></i> Copy
                   </button>
@@ -5872,11 +5959,13 @@
                 <td style="padding: 11px 14px; font-weight: 700; color: #334155; border-right: 1px solid #e2e8f0;">
                   ID máy chủ
                 </td>
-                <td style="padding: 11px 14px; font-family: var(--font-mono); font-weight: 700; color: #1e293b; letter-spacing: 0.05em;">
+                <td
+                  style="padding: 11px 14px; font-family: var(--font-mono); font-weight: 700; color: #1e293b; letter-spacing: 0.05em;">
                   <span id="setupDeviceServerId">VN</span>
                 </td>
                 <td style="padding: 11px 14px; text-align: right;">
-                  <button type="button" class="btn-copy-chip" onclick="copySetupField(document.getElementById('setupDeviceServerId').textContent, 'ID máy chủ')"
+                  <button type="button" class="btn-copy-chip"
+                    onclick="copySetupField(document.getElementById('setupDeviceServerId').textContent, 'ID máy chủ')"
                     title="Sao chép ID máy chủ">
                     <i class="fa-regular fa-copy"></i> Copy
                   </button>
@@ -5937,7 +6026,8 @@
 
       <div class="member-modal-footer"
         style="padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; background: #fafbfc; border-top: 1px solid var(--border); flex-shrink: 0;">
-        <a id="setupInstallationLink" href="https://docs.google.com/spreadsheets/d/1qSBDKBwsUy05X21z1okcJ4zWeXxGFMK_BO4VQ77Ln68/edit?gid=331979622#gid=331979622"
+        <a id="setupInstallationLink"
+          href="https://docs.google.com/spreadsheets/d/1qSBDKBwsUy05X21z1okcJ4zWeXxGFMK_BO4VQ77Ln68/edit?gid=331979622#gid=331979622"
           target="_blank" rel="noopener noreferrer" class="btn-studio-action"
           style="background:#0284c7; color:#fff; box-shadow:0 4px 12px rgba(2,132,199,0.3); text-decoration:none;"
           title="Mở file Google Sheets Installation trong tab mới">
@@ -5954,9 +6044,11 @@
   <div class="member-modal-backdrop" id="setupProjectEditorModalBackdrop" style="z-index: 100010; display: none;"
     onclick="if(event.target===this) closeSetupProjectEditor()">
     <div class="member-modal-box" style="max-width: 520px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);">
-      <div class="member-modal-header" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; padding: 14px 20px;">
+      <div class="member-modal-header"
+        style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; padding: 14px 20px;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <div class="member-modal-header-icon" style="background: rgba(255,255,255,0.2); color:#fff; width:34px; height:34px; border-radius:8px;">
+          <div class="member-modal-header-icon"
+            style="background: rgba(255,255,255,0.2); color:#fff; width:34px; height:34px; border-radius:8px;">
             <i class="fa-solid fa-pen-to-square"></i>
           </div>
           <div>
@@ -5964,7 +6056,8 @@
             <p style="margin:2px 0 0; font-size:11.5px; color:#e0f2fe;">Cấu hình kết nối DMS máy cầm tay theo dự án</p>
           </div>
         </div>
-        <button type="button" class="member-modal-close-btn" style="color:#fff;" onclick="closeSetupProjectEditor()" title="Đóng (Esc)">
+        <button type="button" class="member-modal-close-btn" style="color:#fff;" onclick="closeSetupProjectEditor()"
+          title="Đóng (Esc)">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -5975,49 +6068,58 @@
             <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">
               <i class="fa-solid fa-diagram-project" style="color:#0284c7; margin-right:4px;"></i>Dự án hệ thống*
             </label>
-            <select id="editorProjectSelect" onchange="onEditorProjectSelectChange(this.value)" class="form-control-studio"
-              style="font-size:12.5px; font-weight:700; color:#0f172a; padding:6px 10px;">
+            <select id="editorProjectSelect" onchange="onEditorProjectSelectChange(this.value)"
+              class="form-control-studio" style="font-size:12.5px; font-weight:700; color:#0f172a; padding:6px 10px;">
             </select>
-            <input type="text" id="editorProjectId" placeholder="Hoặc nhập tên dự án khác..." maxlength="20" class="form-control-studio"
+            <input type="text" id="editorProjectId" placeholder="Hoặc nhập tên dự án khác..." maxlength="20"
+              class="form-control-studio"
               style="display:none; font-size:12.5px; font-family:var(--font-mono); padding:6px 10px; text-transform:uppercase; margin-top:5px;"
               oninput="this.value=this.value.toUpperCase()" />
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Badge (tên hiển thị)</label>
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Badge (tên
+              hiển thị)</label>
             <input type="text" id="editorProjectBadge" placeholder="VD: LVN DMS" class="form-control-studio"
               style="font-size:12.5px; padding:6px 10px;" />
           </div>
           <div style="grid-column:1/-1;">
-            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Server URL*</label>
-            <input type="text" id="editorProjectServerUrl" placeholder="VD: https://server.com" class="form-control-studio"
-              style="font-size:12.5px; font-family:var(--font-mono); padding:6px 10px;" />
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Server
+              URL*</label>
+            <input type="text" id="editorProjectServerUrl" placeholder="VD: https://server.com"
+              class="form-control-studio" style="font-size:12.5px; font-family:var(--font-mono); padding:6px 10px;" />
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Company CD*</label>
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Company
+              CD*</label>
             <input type="text" id="editorProjectCompanyCd" placeholder="VD: C_LVN_VNM" class="form-control-studio"
               style="font-size:12.5px; font-family:var(--font-mono); padding:6px 10px;" />
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Pass*</label>
+            <label
+              style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Pass*</label>
             <input type="text" id="editorProjectPass" placeholder="VD: Pass@1234" class="form-control-studio"
               style="font-size:12.5px; font-family:var(--font-mono); padding:6px 10px;" />
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">ID máy chủ</label>
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">ID máy
+              chủ</label>
             <input type="text" id="editorProjectServerId" placeholder="VD: VN" class="form-control-studio"
               style="font-size:12.5px; font-family:var(--font-mono); padding:6px 10px;" />
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Link file Installation</label>
-            <input type="text" id="editorProjectInstallUrl" placeholder="https://docs.google.com/..." class="form-control-studio"
-              style="font-size:12.5px; padding:6px 10px;" />
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Link file
+              Installation</label>
+            <input type="text" id="editorProjectInstallUrl" placeholder="https://docs.google.com/..."
+              class="form-control-studio" style="font-size:12.5px; padding:6px 10px;" />
           </div>
         </div>
       </div>
 
-      <div class="member-modal-footer" style="padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: #fafbfc; border-top: 1px solid var(--border);">
+      <div class="member-modal-footer"
+        style="padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: #fafbfc; border-top: 1px solid var(--border);">
         <div>
-          <button type="button" id="setupEditorDeleteBtn" onclick="deleteSetupProject()" style="display:none; padding:6px 14px; border-radius:6px; border:1px solid #fca5a5; background:#fef2f2; color:#dc2626; font-size:12px; font-weight:700; cursor:pointer;">
+          <button type="button" id="setupEditorDeleteBtn" onclick="deleteSetupProject()"
+            style="display:none; padding:6px 14px; border-radius:6px; border:1px solid #fca5a5; background:#fef2f2; color:#dc2626; font-size:12px; font-weight:700; cursor:pointer;">
             <i class="fa-solid fa-trash"></i> Xoá dự án
           </button>
         </div>
@@ -6101,7 +6203,7 @@
               if (cachedSystemProjects.length > 0) return cachedSystemProjects;
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         cachedSystemProjects = ["NVN", "LVN", "CPTH", "FNB", "Nội bộ", "Asian Shine", "Syngenta", "Haleon", "CPVN"];
         return cachedSystemProjects;
       }
@@ -6134,7 +6236,7 @@
               }
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         const pUp = projectName.toUpperCase();
         if (pUp === "NVN") return { name: "NVN", system: "DMS1" };
         if (pUp === "LVN") return { name: "LVN", system: "DMS" };
@@ -6187,7 +6289,7 @@
               if (found && found.color) return found.color;
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         return PROJECT_COLOR_MAP[clean] || PROJECT_COLOR_MAP[projectName.toUpperCase().trim()] || "#0284c7";
       }
 
@@ -6196,7 +6298,7 @@
           const cur = typeof getSelectedProject === "function" ? getSelectedProject() : "NVN";
           if (typeof setSelectedProject === "function") setSelectedProject(cur);
           if (typeof renderProjectDropdown === "function") renderProjectDropdown();
-        } catch (_) {}
+        } catch (_) { }
       }
 
       window.addEventListener("message", (e) => {
@@ -6353,7 +6455,7 @@
         const prevProj = (localStorage.getItem("note_issue_selected_project") || "NVN").trim();
         try {
           localStorage.setItem("note_issue_selected_project", proj);
-        } catch (_) {}
+        } catch (_) { }
         const sel = document.getElementById("headerProjectSelect");
         if (sel && sel.value !== proj) sel.value = proj;
 
@@ -6417,7 +6519,7 @@
         try {
           const raw = localStorage.getItem("app_projects_data");
           if (raw) rawList = JSON.parse(raw);
-        } catch (_) {}
+        } catch (_) { }
         if (!Array.isArray(rawList) || rawList.length === 0) {
           rawList = [
             { name: "NVN", system: "DMS1" },
@@ -6499,7 +6601,7 @@
               populateHeaderProjects();
             }
           }
-        } catch (_) {}
+        } catch (_) { }
       }
 
       // Employee State
@@ -6649,7 +6751,7 @@
         if (pillSolutionStatus) pillSolutionStatus.classList.remove("active");
 
         // Dọn sạch cache phiên bản cũ V4
-        try { localStorage.removeItem("NVN_SOLUTIONS_CACHE_NOTE_ISSUE_V4"); } catch (_) {}
+        try { localStorage.removeItem("NVN_SOLUTIONS_CACHE_NOTE_ISSUE_V4"); } catch (_) { }
 
         if (!force) {
           try {
@@ -6675,7 +6777,7 @@
               const dynUrl = urls["Solution"] || urls["Solutions"] || urls["NVN Solution"];
               if (dynUrl && dynUrl.startsWith("http")) apiUrl = dynUrl;
             }
-          } catch (_) {}
+          } catch (_) { }
 
           const res = await fetch(apiUrl, { cache: "no-cache" });
           if (res.ok) {
@@ -6867,7 +6969,7 @@
               }
             }
           };
-        } catch (_) {}
+        } catch (_) { }
       }
 
       if (typeof BroadcastChannel !== "undefined") {
@@ -7540,7 +7642,7 @@
                 m = validCandidates.find(t =>
                   isTicketAgentMatch(t, issueAgent, issueMemberName) &&
                   ((issueOtrsTask && typeof getOtrsCvName === "function" && getOtrsCvName(t) === issueOtrsTask) ||
-                   (issueAction && getOtrsActionType(t.solutionCode, t.solutionName, t.description) === issueAction))
+                    (issueAction && getOtrsActionType(t.solutionCode, t.solutionName, t.description) === issueAction))
                 );
               }
               // Ưu tiên 3: Cùng Agent + không ràng buộc Task/Action/Sol (CHỈ khi agent đã xác nhận và không có conflict)
@@ -8254,7 +8356,7 @@
         if (!currentModalTicketId) return;
         const t = helpdeskTickets.find(item => String(item.id) === String(currentModalTicketId));
         if (!t) return;
-        
+
         let promptText = "";
         const isClosed = (t.status || "").toUpperCase() === "CLOSED";
         if (!isClosed) {
@@ -8266,7 +8368,7 @@
             promptText = formatIssueCopyText(matchedIssue);
           } else {
             promptText = [
-              `Tạo mới Ticket với thông tin: Project ${(() => { const _m = String(t.description||t.solutionName||"").match(/\[([A-Z]+)-DMS\]/i); return _m ? _m[1].toUpperCase() : (typeof getSelectedProject==="function"?getSelectedProject():"NVN").toUpperCase(); })()}`,
+              `Tạo mới Ticket với thông tin: Project ${(() => { const _m = String(t.description || t.solutionName || "").match(/\[([A-Z]+)-DMS\]/i); return _m ? _m[1].toUpperCase() : (typeof getSelectedProject === "function" ? getSelectedProject() : "NVN").toUpperCase(); })()}`,
               `- Call Details: ${t.description || t.solutionName || 'Hỗ trợ DMS'}`,
               `- Tên Solution: ${t.solutionName || 'Hỗ trợ DMS'}`,
               `- Gán Solution: ${t.solutionCode || 'NVN-074'}`,
@@ -8285,7 +8387,7 @@
           }
         } catch (_) { }
 
-        const targetUrl = "https://helpdesk.ai-audit-test.online/helpdesk/#prompt=" + encodeURIComponent(promptText);
+        const targetUrl = "http://agatewayi.5svisions.com:7777/helpdesk/#prompt=" + encodeURIComponent(promptText);
         window.open(targetUrl, "_blank");
         showToast(`📋 Đã sao chép prompt đóng Ticket #${t.id} và mở Chatbox AI!`, "fa-copy");
       };
@@ -8753,7 +8855,7 @@
 
         const q = normalizeStr(val);
         const curProj = (typeof getSelectedProject === "function" ? getSelectedProject() : "NVN").trim().toUpperCase();
-        
+
         // CHỈ GỢI Ý SOLUTION CỦA ĐÚNG DỰ ÁN ĐANG CHỌN (Tuyệt đối không lấy nhầm dự án khác)
         const projSolutions = (curProj && curProj !== "ALL")
           ? solutionsList.filter(s => (s.project || "NVN").toUpperCase() === curProj)
@@ -9237,7 +9339,7 @@
       }
 
       // ── Click nút toggle ───────────────────────────────────────────────────
-      window.toggleNvbhLookup = function() {
+      window.toggleNvbhLookup = function () {
         const curProj = (typeof getSelectedProject === "function" ? getSelectedProject() : "NVN").toUpperCase();
         const newState = !isNvbhLookupActive(curProj);
         setNvbhLookup(newState, curProj);
@@ -9398,7 +9500,7 @@
       }
 
       // ── Apply NVBH: fill ô NVBH + TỰ ĐỘNG FILL Ô NPP ĐÚNG ──────────────────
-      window.applyNvbhLookup = function(item, fillInput = true) {
+      window.applyNvbhLookup = function (item, fillInput = true) {
         if (!item) return;
         if (fillInput) inputNvbh.value = item.code;
         if (dropdownNvbhEl) dropdownNvbhEl.style.display = "none";
@@ -11007,7 +11109,7 @@
             }
           }
 
-          const _proj3 = (() => { if (item && item.project) return String(item.project).toUpperCase(); const _rm = String(resultText||"").match(/\[([A-Z]+)-DMS\]/i); return _rm ? _rm[1].toUpperCase() : (typeof getSelectedProject==="function"?getSelectedProject():"NVN").toUpperCase(); })();
+          const _proj3 = (() => { if (item && item.project) return String(item.project).toUpperCase(); const _rm = String(resultText || "").match(/\[([A-Z]+)-DMS\]/i); return _rm ? _rm[1].toUpperCase() : (typeof getSelectedProject === "function" ? getSelectedProject() : "NVN").toUpperCase(); })();
           const promptLines = [
             `Tạo mới Ticket với thông tin: Project ${_proj3}`,
             `- Call Details: ${resultText}`,
@@ -11112,7 +11214,7 @@
 
         // 5. Tạo prompt hoàn chỉnh
         let promptLines = [
-          `Tạo mới Ticket với thông tin: Project ${(() => { if (item && item.project) return String(item.project).toUpperCase(); const _rm4 = String(callDetail||"").match(/\[([A-Z]+)-DMS\]/i); return _rm4 ? _rm4[1].toUpperCase() : (typeof getSelectedProject==="function"?getSelectedProject():"NVN").toUpperCase(); })()}`,
+          `Tạo mới Ticket với thông tin: Project ${(() => { if (item && item.project) return String(item.project).toUpperCase(); const _rm4 = String(callDetail || "").match(/\[([A-Z]+)-DMS\]/i); return _rm4 ? _rm4[1].toUpperCase() : (typeof getSelectedProject === "function" ? getSelectedProject() : "NVN").toUpperCase(); })()}`,
           `- Call Details: ${callDetail}`,
           `- Tên Solution: ${solutionName}`,
           `- Gán Solution: ${solCode || "NVN-..."}`,
@@ -11569,7 +11671,7 @@
           await navigator.clipboard.writeText(promptText);
         } catch (_) { }
 
-        const targetUrl = "https://helpdesk.ai-audit-test.online/helpdesk/#prompt=" + encodeURIComponent(promptText);
+        const targetUrl = "http://agatewayi.5svisions.com:7777/helpdesk/#prompt=" + encodeURIComponent(promptText);
         window.open(targetUrl, "_blank");
         showToast("📋 Đã copy prompt! Bạn bấm vào ô chat và nhấn Ctrl + V rồi Enter", "fa-robot", 7000);
       };
@@ -11723,7 +11825,7 @@
                 phone: found.fields?.hotline || "",
                 distName: found.fields?.npp || "",
                 dsrCode: found.fields?.role || found.memberCode || "",
-                date: found.date || new Date().toISOString().slice(0,10),
+                date: found.date || new Date().toISOString().slice(0, 10),
                 agentId: (found.memberCode || "").toLowerCase(),
                 manual: true
               });
@@ -11790,7 +11892,7 @@
                     console.log(`[ChatboxAI] ✅ Đã cập nhật chi tiết Ticket #${liveTicket.id} vào cache`);
                   }
                 }
-              } catch (_) {}
+              } catch (_) { }
               // Đồng bộ thêm toàn bộ helpdesk tickets (nền)
               fetchHelpdeskTickets(false, true);
             }, 2000);
@@ -12177,7 +12279,7 @@
               return reportSelectedProjects;
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         reportSelectedProjects = [];
         return reportSelectedProjects;
       }
@@ -12186,7 +12288,7 @@
         reportSelectedProjects = Array.isArray(list) ? list.filter(Boolean) : [];
         try {
           localStorage.setItem("dms_report_selected_projects_v1", JSON.stringify(reportSelectedProjects));
-        } catch (_) {}
+        } catch (_) { }
       }
 
       function getAllReportAvailableProjects() {
@@ -12209,7 +12311,7 @@
               });
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         // 4. From VoIP DID config
         if (typeof getVoipDidConfig === "function") {
           const cfg = getVoipDidConfig();
@@ -12321,7 +12423,7 @@
         }
       }
 
-      window.toggleReportProject = function(projName) {
+      window.toggleReportProject = function (projName) {
         let list = getReportSelectedProjects().slice();
         if (projName === "all") {
           list = [];
@@ -12339,7 +12441,7 @@
         renderReportPage();
       };
 
-      window.resetReportProjectFilter = function() {
+      window.resetReportProjectFilter = function () {
         saveReportSelectedProjects([]);
         renderReportProjectFilters();
         renderReportPage();
@@ -14601,12 +14703,12 @@
         try {
           const raw = localStorage.getItem(LS_SETUP_PROJECTS_KEY);
           if (raw) return JSON.parse(raw) || [];
-        } catch(_) {}
+        } catch (_) { }
         return [];
       }
 
       function saveCustomSetupProjects(list) {
-        try { localStorage.setItem(LS_SETUP_PROJECTS_KEY, JSON.stringify(list)); } catch(_) {}
+        try { localStorage.setItem(LS_SETUP_PROJECTS_KEY, JSON.stringify(list)); } catch (_) { }
       }
 
       // Đồng bộ thông số dự án từ Cloudflare R2
@@ -14750,7 +14852,7 @@
         }
       }
 
-      window.onEditorProjectSelectChange = function(val) {
+      window.onEditorProjectSelectChange = function (val) {
         const inputId = document.getElementById("editorProjectId");
         const inputBadge = document.getElementById("editorProjectBadge");
         const sel = document.getElementById("editorProjectSelect");
@@ -14784,16 +14886,16 @@
         }
       };
 
-      window.openSetupCurrentProjectEditor = function() {
+      window.openSetupCurrentProjectEditor = function () {
         openSetupProjectEditor(currentSetupProjectId);
       };
 
-      window.openSetupProjectCreate = function() {
+      window.openSetupProjectCreate = function () {
         openSetupProjectEditor(null);
       };
 
       // Mở hộp thoại chi tiết editor (Modal con riêng biệt)
-      window.openSetupProjectEditor = function(projectId) {
+      window.openSetupProjectEditor = function (projectId) {
         if (projectId === undefined || projectId === "") {
           projectId = currentSetupProjectId;
         }
@@ -14856,7 +14958,7 @@
           populateEditorProjectSelect(targetPreselect);
           if (selProj) selProj.disabled = false;
 
-          ["editorProjectId","editorProjectBadge","editorProjectServerUrl","editorProjectCompanyCd","editorProjectPass","editorProjectServerId","editorProjectInstallUrl"].forEach(id => {
+          ["editorProjectId", "editorProjectBadge", "editorProjectServerUrl", "editorProjectCompanyCd", "editorProjectPass", "editorProjectServerId", "editorProjectInstallUrl"].forEach(id => {
             const el = document.getElementById(id);
             if (el) { el.value = ""; el.disabled = false; }
           });
@@ -14874,7 +14976,7 @@
         modal.classList.add("show");
       };
 
-      window.closeSetupProjectEditor = function() {
+      window.closeSetupProjectEditor = function () {
         const modal = document.getElementById("setupProjectEditorModalBackdrop");
         if (modal) {
           modal.classList.remove("show");
@@ -14882,7 +14984,7 @@
         }
       };
 
-      window.saveSetupProject = function() {
+      window.saveSetupProject = function () {
         const selVal = document.getElementById("editorProjectSelect")?.value || "";
         const manualId = (document.getElementById("editorProjectId")?.value || "").trim().toUpperCase();
         const id = (selVal && selVal !== "__custom__") ? selVal.toUpperCase() : manualId;
@@ -14912,7 +15014,7 @@
         showToast(`Đã lưu thông số dự án ${id}!`, "fa-floppy-disk");
       };
 
-      window.deleteSetupProject = function() {
+      window.deleteSetupProject = function () {
         const modal = document.getElementById("setupProjectEditorModalBackdrop");
         const id = (modal?._editingId || "").toUpperCase();
         if (!id) return;
@@ -14940,7 +15042,7 @@
       };
 
       // Chuyển tab dự án
-      window.switchSetupTab = function(projectId) {
+      window.switchSetupTab = function (projectId) {
         currentSetupProjectId = projectId;
         window.currentSetupProjectId = projectId;
         const proj = getCurrentSetupProject();
@@ -15206,8 +15308,8 @@
          VOIP24H CALL HISTORY LOGIC & NOTE ISSUE STATUS MATCHING
       ────────────────────────────────────────────────────────────────────────── */
       let voipCalls = [];
-      let voipCurrentRange = (function() {
-        try { return localStorage.getItem("dms_voip_selected_range_v1") || "thisMonth"; } catch(_) { return "thisMonth"; }
+      let voipCurrentRange = (function () {
+        try { return localStorage.getItem("dms_voip_selected_range_v1") || "thisMonth"; } catch (_) { return "thisMonth"; }
       })();
       let voipLoading = false;
       let allR2TempIssues = [];
@@ -15258,14 +15360,14 @@
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") return parsed;
           }
-        } catch (_) {}
+        } catch (_) { }
         return Object.assign({}, DEFAULT_PROJECT_DIDS);
       }
 
       function saveVoipDidConfig(config, pushToR2 = true) {
         try {
           localStorage.setItem(VOIP_DID_CONFIG_KEY, JSON.stringify(config));
-        } catch (_) {}
+        } catch (_) { }
         if (pushToR2) {
           pushVoipDidConfigToR2(config);
         }
@@ -15280,7 +15382,7 @@
             if (data && data.projectDids && typeof data.projectDids === "object") {
               saveVoipDidConfig(data.projectDids, false);
               if (typeof invalidateVoipNoteStatusCache === "function") invalidateVoipNoteStatusCache();
-        populateVoipDidDropdown();
+              populateVoipDidDropdown();
               renderVoipTable();
               updateVoipKpiCardsAndBadges();
             }
@@ -15371,7 +15473,7 @@
               return parsed;
             }
           }
-        } catch (_) {}
+        } catch (_) { }
         const v1 = localStorage.getItem("dms_voip_selected_did_v1");
         if (v1) {
           window.voipSelectedDids = [v1];
@@ -15392,7 +15494,7 @@
           } else {
             localStorage.setItem("dms_voip_selected_did_v1", list.join(","));
           }
-        } catch (_) {}
+        } catch (_) { }
       }
 
       function isVoipCallMatchingDid(callDid, selectedDids, projDids) {
@@ -15792,7 +15894,7 @@
         try {
           const raw = localStorage.getItem("app_projects_data");
           if (raw) rawList = JSON.parse(raw);
-        } catch (_) {}
+        } catch (_) { }
         if (!Array.isArray(rawList) || rawList.length === 0) {
           rawList = [
             { name: "NVN", system: "DMS1" },
@@ -16246,9 +16348,9 @@
         // Trường hợp chắc chắn KHÔNG trả lời — kiểm tra trước
         if (disp === "NO ANSWER" || disp === "FAILED" || disp === "BUSY" || disp === "MISSED") return false;
         if (st.includes("không") || st.includes("khong") ||
-            st.includes("nhỡ") || st.includes("nho") ||
-            st.includes("bận") || st.includes("ban") ||
-            st.includes("lỗi") || st.includes("loi")) return false;
+          st.includes("nhỡ") || st.includes("nho") ||
+          st.includes("bận") || st.includes("ban") ||
+          st.includes("lỗi") || st.includes("loi")) return false;
         // ANSWERED chuẩn
         if (disp === "ANSWERED") return true;
         // Fallback text (chỉ khi chưa bị exclude ở trên)
@@ -16332,7 +16434,7 @@
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) projectsList = parsed;
           }
-        } catch (_) {}
+        } catch (_) { }
 
         const matchedProjects = [];
         projectsList.forEach(p => {
@@ -16707,7 +16809,7 @@
 
       window.onVoipRangeChange = function (range) {
         voipCurrentRange = range;
-        try { localStorage.setItem("dms_voip_selected_range_v1", range); } catch (_) {}
+        try { localStorage.setItem("dms_voip_selected_range_v1", range); } catch (_) { }
         const customWrap = document.getElementById("voipCustomDateWrap");
         if (customWrap) {
           customWrap.style.display = range === "custom" ? "inline-flex" : "none";
@@ -17154,7 +17256,7 @@
           return;
         }
 
-        window.renderVoipCallRowHtml = function(c, idx) {
+        window.renderVoipCallRowHtml = function (c, idx) {
           const isAnswered = callIsAnswered(c);
           const isMissed = !isAnswered;
           const isInbound = (c.type_origin || "").toLowerCase() === "inbound" || (c.typeText || "").toLowerCase().includes("vào");

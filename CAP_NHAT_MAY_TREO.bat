@@ -1,11 +1,11 @@
 @echo off
 setlocal
 chcp 65001 > nul
-title DMS - Cap Nhat Code May Treo
+title Cap Nhat Code May Treo
 color 0B
 
 echo =======================================================
-echo    DMS HUB - CẬP NHẬT PHIÊN BẢN MỚI CHO MÁY TREO
+echo    HUB - CẬP NHẬT PHIÊN BẢN MỚI CHO MÁY TREO
 echo =======================================================
 echo.
 
