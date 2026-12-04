@@ -30,7 +30,7 @@ const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY_DYLAN || process.e
 const R2_BUCKET_NAME       = process.env.R2_BUCKET_NAME_DYLAN       || process.env.R2_BUCKET_NAME       || "dylan";
 const R2_CACHE_KEY         = "helpdesk_tickets_cache.json";
 
-const HELPDESK_BASE_URL    = "https://helpdesk.ai-audit-test.online";
+const HELPDESK_BASE_URL    = (process.env.HELPDESK_BASE_URL || "http://agatewayi.5svisions.com:7777").replace(/\/+$/, "");
 const DEFAULT_USERNAME     = process.env.HELPDESK_USERNAME || "tanh.h.bui.3811";
 const DEFAULT_PASSWORD     = process.env.HELPDESK_PASSWORD || "NVNchatbox@666";
 
@@ -112,8 +112,12 @@ async function r2Fetch(method, body, objectKey) {
 }
 
 
-async function getCacheFromR2() {
+async function getCacheFromR2(env) {
   try {
+    if (env && env.DYLAN && typeof env.DYLAN.get === "function") {
+      const obj = await env.DYLAN.get(R2_CACHE_KEY);
+      if (obj) return JSON.parse(await obj.text());
+    }
     const res = await r2Fetch("GET");
     if (res.statusCode === 200 && res.body) {
       return JSON.parse(res.body);
@@ -124,9 +128,15 @@ async function getCacheFromR2() {
   return null;
 }
 
-async function saveCacheToR2(payload) {
+async function saveCacheToR2(payload, env) {
   try {
     const jsonStr = JSON.stringify(payload);
+    if (env && env.DYLAN && typeof env.DYLAN.put === "function") {
+      await env.DYLAN.put(R2_CACHE_KEY, jsonStr, {
+        httpMetadata: { contentType: "application/json; charset=utf-8" }
+      });
+      return true;
+    }
     const res = await r2Fetch("PUT", jsonStr);
     return res.statusCode >= 200 && res.statusCode < 300;
   } catch (err) {
@@ -158,28 +168,42 @@ function getCurrentMonthRange() {
   };
 }
 
-async function loginHelpdesk(username, password) {
-  const user = username || DEFAULT_USERNAME;
+async function loginHelpdesk(username, password, allowDefaultFallback = true) {
+  const user = (username || DEFAULT_USERNAME).trim();
   const pwd = password || DEFAULT_PASSWORD;
 
-  const tryLogin = async (p) => {
-    const postData = JSON.stringify({ username: user, password: p });
+  const tryLogin = async (u, p) => {
+    const postData = JSON.stringify({ username: u, password: p });
     return await httpsRequest(`${HELPDESK_BASE_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }
     }, postData);
   };
 
-  let res = await tryLogin(pwd);
+  let res = await tryLogin(user, pwd);
   if (res.status === 200 && res.data && res.data.access_token) {
     return res.data;
   }
 
   // Fallback sang mật khẩu dự phòng "1" nếu bị 401
   if (res.status === 401 && pwd !== "1") {
-    const fallbackRes = await tryLogin("1");
+    const fallbackRes = await tryLogin(user, "1");
     if (fallbackRes.status === 200 && fallbackRes.data && fallbackRes.data.access_token) {
       return fallbackRes.data;
+    }
+  }
+
+  // Fallback sang tài khoản mặc định Tánh nếu nhân viên chưa có account trên Helpdesk mới
+  if (allowDefaultFallback && user.toLowerCase() !== DEFAULT_USERNAME.toLowerCase()) {
+    let defRes = await tryLogin(DEFAULT_USERNAME, DEFAULT_PASSWORD);
+    if (defRes.status === 200 && defRes.data && defRes.data.access_token) {
+      return defRes.data;
+    }
+    if (DEFAULT_PASSWORD !== "1") {
+      defRes = await tryLogin(DEFAULT_USERNAME, "1");
+      if (defRes.status === 200 && defRes.data && defRes.data.access_token) {
+        return defRes.data;
+      }
     }
   }
 
@@ -331,9 +355,10 @@ let lastLiveSyncTime = 0;
 let ongoingLiveSyncPromise = null;
 
 async function syncHelpdeskTickets(force = false, options = {}) {
+  const env = options.env || null;
   // 1. Nếu không ép buộc, kiểm tra cache R2 xem còn hạn (< 20 giây) không
   if (!force) {
-    const cached = await getCacheFromR2();
+    const cached = await getCacheFromR2(env);
     if (cached && Array.isArray(cached.tickets)) {
       const syncedMs = cached.syncedAt ? new Date(cached.syncedAt).getTime() : 0;
       const ageSeconds = (Date.now() - syncedMs) / 1000;
@@ -358,7 +383,7 @@ async function syncHelpdeskTickets(force = false, options = {}) {
 
       // Merge vé mới cào được vào danh sách cache cũ trên R2:
       // Các vé thuộc khoảng ngày vừa cào mà không còn tồn tại trên Helpdesk (đã bị xoá) sẽ được loại bỏ khỏi cache
-      const cached = await getCacheFromR2();
+      const cached = await getCacheFromR2(env);
       const existingTickets = (cached && Array.isArray(cached.tickets)) ? cached.tickets : [];
       const liveTicketIds = new Set(result.tickets.map(t => String(t.id)));
       const fromDate = result.filter?.from_date;
@@ -391,7 +416,7 @@ async function syncHelpdeskTickets(force = false, options = {}) {
         loggedUser: result.loggedUser,
         tickets: mergedTickets
       };
-      await saveCacheToR2(payload);
+      await saveCacheToR2(payload, env);
       lastLiveSyncTime = Date.now();
       console.log(`[Helpdesk Sync] ✅ Đã đồng bộ thành công ${mergedTickets.length} ticket lên Cloudflare R2!`);
       return payload;
@@ -406,6 +431,7 @@ async function syncHelpdeskTickets(force = false, options = {}) {
 // ── VERCEL SERVERLESS & LOCAL HANDLER ─────────────────────────────────────────
 module.exports = async function handler(req, res) {
   const isVercel = process.env.VERCEL === "1";
+  const env = req.env || null;
 
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -420,6 +446,100 @@ module.exports = async function handler(req, res) {
   }
 
   const parsedUrl = new URL(req.url, "http://localhost");
+
+  // ── HTTPS->HTTP PROXY ACTIONS (Tránh Chrome Mixed Content khi web chạy HTTPS gọi HTTP:7777) ──
+  if (req.method === "POST") {
+    let payload = req.body || {};
+    if (typeof payload === "string") {
+      try { payload = JSON.parse(payload); } catch (_) { payload = {}; }
+    }
+    const action = String(payload.action || parsedUrl.searchParams.get("action") || "").trim();
+
+    if (action === "proxy_login") {
+      try {
+        const auth = await loginHelpdesk(
+          payload.username,
+          payload.password,
+          payload.allowFallback !== false
+        );
+        return res.status(200).json({ status: "success", ...auth });
+      } catch (err) {
+        return res.status(401).json({ status: "error", message: err.message });
+      }
+    }
+
+    if (action === "proxy_chat") {
+      try {
+        const token = String(payload.token || "").trim();
+        const text = String(payload.text || "");
+        if (!token) return res.status(401).json({ status: "error", message: "Thiếu token Helpdesk" });
+        const formData = new FormData();
+        formData.append("text", text);
+        const chatResp = await fetch(`${HELPDESK_BASE_URL}/api/chat`, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token },
+          body: formData
+        });
+        const chatText = await chatResp.text();
+        let chatJson = null;
+        try { chatJson = JSON.parse(chatText); } catch (_) {}
+        if (!chatResp.ok) {
+          return res.status(chatResp.status).json({
+            status: "error",
+            message: (chatJson && (chatJson.detail || chatJson.message)) || `Chatbox AI lỗi (HTTP ${chatResp.status})`,
+            data: chatJson || chatText
+          });
+        }
+        return res.status(200).json({ status: "success", data: chatJson || {} });
+      } catch (err) {
+        return res.status(502).json({ status: "error", message: "Không kết nối được Chatbox AI: " + err.message });
+      }
+    }
+
+    if (action === "proxy_get_ticket") {
+      try {
+        const ticketId = String(payload.ticketId || "").trim();
+        const token = String(payload.token || "").trim();
+        if (!ticketId || !token) return res.status(400).json({ status: "error", message: "Thiếu ticketId hoặc token" });
+        const r = await httpsRequest(`${HELPDESK_BASE_URL}/api/tickets/${encodeURIComponent(ticketId)}`, {
+          method: "GET",
+          headers: { Authorization: "Bearer " + token }
+        });
+        if (r.status !== 200) {
+          return res.status(r.status).json({ status: "error", message: `HTTP ${r.status}` });
+        }
+        return res.status(200).json({ status: "success", data: r.data || {} });
+      } catch (err) {
+        return res.status(502).json({ status: "error", message: err.message });
+      }
+    }
+
+    if (action === "proxy_update_ticket") {
+      try {
+        const ticketId = String(payload.ticketId || "").trim();
+        const token = String(payload.token || "").trim();
+        const updateBody = payload.body || {
+          status: payload.ticketStatus || "CLOSED",
+          update_note: payload.update_note || "Đã xử lý hoàn tất giải pháp và đóng ticket"
+        };
+        if (!ticketId || !token) return res.status(400).json({ status: "error", message: "Thiếu ticketId hoặc token" });
+        const r = await httpsRequest(`${HELPDESK_BASE_URL}/api/tickets/${encodeURIComponent(ticketId)}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          }
+        }, JSON.stringify(updateBody));
+        if (r.status < 200 || r.status >= 300) {
+          return res.status(r.status).json({ status: "error", message: `HTTP ${r.status}`, data: r.data || r.body });
+        }
+        return res.status(200).json({ status: "success", data: r.data || {} });
+      } catch (err) {
+        return res.status(502).json({ status: "error", message: err.message });
+      }
+    }
+  }
+
   const ticketIdParam = (parsedUrl.searchParams.get("ticket_id") || parsedUrl.searchParams.get("id") || "").trim();
   const forceSync = parsedUrl.searchParams.get("sync") === "1" || parsedUrl.searchParams.get("force") === "1";
   const from_date = parsedUrl.searchParams.get("from_date") || undefined;
@@ -431,7 +551,7 @@ module.exports = async function handler(req, res) {
   if (ticketIdParam) {
     try {
       // Trước hết kiểm tra trong cache R2
-      const cached = await getCacheFromR2();
+      const cached = await getCacheFromR2(env);
       let foundTicket = (cached && Array.isArray(cached.tickets))
         ? cached.tickets.find(t => String(t.id) === String(ticketIdParam))
         : null;
@@ -456,7 +576,7 @@ module.exports = async function handler(req, res) {
               syncedAt: new Date().toISOString(),
               source: "single_ticket_fetch",
               tickets: list
-            });
+            }, env);
           } catch (cacheErr) {
             console.warn("[Helpdesk] Lỗi ghi cache R2 cho single ticket:", cacheErr.message);
           }
@@ -487,7 +607,7 @@ module.exports = async function handler(req, res) {
 
   // 2. Nếu không yêu cầu ép đồng bộ, thử lấy từ Cloudflare R2 cache trước
   if (!forceSync) {
-    const cached = await getCacheFromR2();
+    const cached = await getCacheFromR2(env);
     if (cached && Array.isArray(cached.tickets)) {
       const syncedMs = cached.syncedAt ? new Date(cached.syncedAt).getTime() : 0;
       const ageSeconds = (Date.now() - syncedMs) / 1000;
@@ -506,7 +626,7 @@ module.exports = async function handler(req, res) {
 
   // 3. Cần đồng bộ mới hoặc cache đã quá hạn (hoặc forceSync = true)
   try {
-    const payload = await syncHelpdeskTickets(forceSync, { from_date, to_date, username, project });
+    const payload = await syncHelpdeskTickets(forceSync, { from_date, to_date, username, project, env });
     return res.status(200).json({
       ...payload,
       source: "live_helpdesk",
@@ -515,7 +635,7 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error("[Helpdesk] Lỗi khi đồng bộ:", err.message);
     // Fallback: nếu gọi live lỗi, cố gắng trả về bản cache cũ trên R2
-    const fallbackCached = await getCacheFromR2();
+    const fallbackCached = await getCacheFromR2(env);
     if (fallbackCached && Array.isArray(fallbackCached.tickets)) {
       return res.status(200).json({
         ...fallbackCached,

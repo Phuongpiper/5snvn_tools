@@ -8149,44 +8149,70 @@
         const t = ticketObj || (Array.isArray(helpdeskTickets) ? helpdeskTickets.find(item => String(item.id) === String(ticketId)) : null);
         const agentUsername = (t?.agentId || (typeof currentSelectedMember !== "undefined" && currentSelectedMember?.code) || "tanh.h.bui.3811").toLowerCase();
 
-        // 1. Lấy token xác thực
-        if (!token) {
-          const tryLogin = async (usr, pwd) => {
-            try {
-              const res = await fetch("https://helpdesk.ai-audit-test.online/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: usr, password: pwd })
-              });
-              if (res.ok) {
-                const data = await res.json();
-                return data.access_token || "";
-              }
-            } catch (_) { }
-            return "";
-          };
-
-          // Thử mật khẩu mới NVNchatbox@666, fallback sang 1
-          token = await tryLogin(agentUsername, "NVNchatbox@666");
-          if (!token) token = await tryLogin(agentUsername, "1");
-
-          if (!token && agentUsername !== "tanh.h.bui.3811") {
-            token = await tryLogin("tanh.h.bui.3811", "NVNchatbox@666");
-            if (!token) token = await tryLogin("tanh.h.bui.3811", "1");
+        // 1. Lấy token xác thực (qua proxy HTTPS->HTTP để không bị Chrome chặn Mixed Content, fallback trực tiếp nếu chạy trên http)
+        async function helpdeskProxyCall(actionName, payloadObj, directFn) {
+          const ep = (typeof getHelpdeskApiEndpoint === "function") ? getHelpdeskApiEndpoint() : "/api/helpdesk-tickets";
+          try {
+            const pRes = await fetch(ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(Object.assign({ action: actionName }, payloadObj))
+            });
+            const pJson = await pRes.json().catch(() => null);
+            if (pRes.ok && pJson && pJson.status === "success") {
+              return pJson;
+            }
+            if (window.location.protocol !== "https:" && typeof directFn === "function") {
+              return await directFn();
+            }
+            throw new Error((pJson && pJson.message) || `Helpdesk HTTP ${pRes.status}`);
+          } catch (proxyErr) {
+            if (window.location.protocol !== "https:" && typeof directFn === "function") {
+              return await directFn();
+            }
+            throw proxyErr;
           }
+        }
+
+        if (!token) {
+          const authRes = await helpdeskProxyCall("proxy_login", {
+            username: agentUsername,
+            password: "NVNchatbox@666",
+            allowFallback: true
+          }, async () => {
+            const tryLogin = async (usr, pwd) => {
+              try {
+                const r = await fetch("http://agatewayi.5svisions.com:7777/api/auth/login", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ username: usr, password: pwd })
+                });
+                if (r.ok) return await r.json();
+              } catch (_) {}
+              return null;
+            };
+            let d = await tryLogin(agentUsername, "NVNchatbox@666") || await tryLogin(agentUsername, "1");
+            if (!d && agentUsername !== "tanh.h.bui.3811") {
+              d = await tryLogin("tanh.h.bui.3811", "NVNchatbox@666") || await tryLogin("tanh.h.bui.3811", "1");
+            }
+            if (!d || !d.access_token) throw new Error("Login Helpdesk thất bại");
+            return d;
+          });
+          token = authRes.access_token || "";
         }
 
         if (!token) throw new Error("Không nhận được token xác thực từ Helpdesk");
 
         const checkStatus = async () => {
           try {
-            const r = await fetch(`https://helpdesk.ai-audit-test.online/api/tickets/${ticketId}`, {
-              headers: { "Authorization": "Bearer " + token }
+            const res = await helpdeskProxyCall("proxy_get_ticket", { ticketId, token }, async () => {
+              const r = await fetch(`http://agatewayi.5svisions.com:7777/api/tickets/${ticketId}`, {
+                headers: { "Authorization": "Bearer " + token }
+              });
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return { data: await r.json() };
             });
-            if (r.ok) {
-              const d = await r.json();
-              return (d.status || "").toUpperCase();
-            }
+            return String(res.data?.status || "").toUpperCase();
           } catch (_) { }
           return "";
         };
@@ -8227,20 +8253,22 @@
           } catch (_) { }
 
           try {
-            const formData = new FormData();
-            formData.append("text", promptText);
-            const chatRes = await fetch("https://helpdesk.ai-audit-test.online/api/chat", {
-              method: "POST",
-              headers: { "Authorization": "Bearer " + token },
-              body: formData
+            const chatRes = await helpdeskProxyCall("proxy_chat", { token, text: promptText }, async () => {
+              const formData = new FormData();
+              formData.append("text", promptText);
+              const cr = await fetch("http://agatewayi.5svisions.com:7777/api/chat", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + token },
+                body: formData
+              });
+              if (!cr.ok) throw new Error("HTTP " + cr.status);
+              return { data: await cr.json() };
             });
-            if (chatRes.ok) {
-              const chatData = await chatRes.json();
-              if ((chatData.ticket_status || "").toUpperCase() === "CLOSED") {
-                isClosed = true;
-                logProgress("AI đã đóng ticket thành công!");
-                break;
-              }
+            const chatData = chatRes.data || chatRes;
+            if ((chatData.ticket_status || "").toUpperCase() === "CLOSED") {
+              isClosed = true;
+              logProgress("AI đã đóng ticket thành công!");
+              break;
             }
           } catch (chatErr) {
             console.warn(`Lỗi gửi chat AI lượt ${i + 1}:`, chatErr);
@@ -8263,20 +8291,29 @@
         // Gọi trực tiếp PUT kèm update_note bắt buộc của Helpdesk để đảm bảo 100% không bao giờ bị pending
         logProgress("Đang đồng bộ trực tiếp trạng thái CLOSED...");
         try {
-          const putRes = await fetch(`https://helpdesk.ai-audit-test.online/api/tickets/${ticketId}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + token
-            },
-            body: JSON.stringify({
+          await helpdeskProxyCall("proxy_update_ticket", {
+            ticketId,
+            token,
+            body: {
               status: "CLOSED",
               update_note: "Đã xử lý hoàn tất giải pháp và đóng ticket"
-            })
+            }
+          }, async () => {
+            const pr = await fetch(`http://agatewayi.5svisions.com:7777/api/tickets/${ticketId}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+              },
+              body: JSON.stringify({
+                status: "CLOSED",
+                update_note: "Đã xử lý hoàn tất giải pháp và đóng ticket"
+              })
+            });
+            if (!pr.ok) throw new Error("HTTP " + pr.status);
+            return { status: "success" };
           });
-          if (putRes.ok) {
-            isClosed = true;
-          }
+          isClosed = true;
         } catch (putErr) {
           console.warn("Lỗi PUT ticket:", putErr);
         }
@@ -11714,73 +11751,77 @@
         }
 
         try {
-          // 1. Đăng nhập trực tiếp từ Client (0% CPU server hosting)
+          // 1. Đăng nhập qua proxy /api/helpdesk-tickets (hỗ trợ cả HTTPS->HTTP không bị Chrome Mixed Content)
           const agentId = (found.memberCode || "").trim().toLowerCase() || "tanh.h.bui.3811";
-          let loginRes = await fetch("https://helpdesk.ai-audit-test.online/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: agentId, password: "NVNchatbox@666" })
-          });
+          const ep = (typeof getHelpdeskApiEndpoint === "function") ? getHelpdeskApiEndpoint() : "/api/helpdesk-tickets";
 
-          // Fallback sang mật khẩu cũ "1" nếu tài khoản chưa đổi
-          if (!loginRes.ok) {
-            try {
-              const fbRes = await fetch("https://helpdesk.ai-audit-test.online/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: agentId, password: "1" })
-              });
-              if (fbRes.ok) loginRes = fbRes;
-            } catch (_) { }
-          }
-
-          // Fallback sang tài khoản mặc định Tánh nếu nhân viên chưa có account
-          if (!loginRes.ok && agentId !== "tanh.h.bui.3811") {
-            try {
-              let defRes = await fetch("https://helpdesk.ai-audit-test.online/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: "tanh.h.bui.3811", password: "NVNchatbox@666" })
-              });
-              if (!defRes.ok) {
-                defRes = await fetch("https://helpdesk.ai-audit-test.online/api/auth/login", {
+          let token = "";
+          try {
+            const pLoginRes = await fetch(ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "proxy_login",
+                username: agentId,
+                password: "NVNchatbox@666",
+                allowFallback: true
+              })
+            });
+            const pLoginJson = await pLoginRes.json().catch(() => null);
+            if (!pLoginRes.ok || !pLoginJson || !pLoginJson.access_token) {
+              throw new Error((pLoginJson && pLoginJson.message) || `Đăng nhập Helpdesk thất bại (HTTP ${pLoginRes.status})`);
+            }
+            token = pLoginJson.access_token;
+          } catch (proxyErr) {
+            if (window.location.protocol !== "https:") {
+              const tryDirect = async (u, p) => {
+                const r = await fetch("http://agatewayi.5svisions.com:7777/api/auth/login", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ username: "tanh.h.bui.3811", password: "1" })
+                  body: JSON.stringify({ username: u, password: p })
                 });
-              }
-              if (defRes.ok) loginRes = defRes;
-            } catch (_) { }
+                return r.ok ? await r.json() : null;
+              };
+              const d = await tryDirect(agentId, "NVNchatbox@666")
+                || await tryDirect(agentId, "1")
+                || (agentId !== "tanh.h.bui.3811" ? (await tryDirect("tanh.h.bui.3811", "NVNchatbox@666") || await tryDirect("tanh.h.bui.3811", "1")) : null);
+              if (d && d.access_token) token = d.access_token;
+            }
+            if (!token) throw proxyErr;
           }
 
-          if (!loginRes.ok) {
-            throw new Error(`Đăng nhập Helpdesk thất bại (HTTP ${loginRes.status})`);
-          }
-          const authData = await loginRes.json();
-          const token = authData.access_token;
-          if (!token) throw new Error("Không nhận được access token từ Helpdesk");
-
-          // 2. Gửi prompt tạo & đóng ticket sang /api/chat
-          const formData = new FormData();
-          formData.append("text", promptText);
-
+          // 2. Gửi prompt tạo & đóng ticket sang /api/chat (qua proxy)
           if (btnAi) {
             btnAi.innerHTML = '<i class="fa-solid fa-robot fa-spin"></i> Chatbox AI đang phân tích & tạo ticket...';
           }
 
-          const chatRes = await fetch("https://helpdesk.ai-audit-test.online/api/chat", {
-            method: "POST",
-            headers: {
-              "Authorization": "Bearer " + token
-            },
-            body: formData
-          });
-
-          if (!chatRes.ok) {
-            throw new Error(`Chatbox AI phản hồi lỗi (HTTP ${chatRes.status})`);
+          let chatData = null;
+          try {
+            const pChatRes = await fetch(ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "proxy_chat", token, text: promptText })
+            });
+            const pChatJson = await pChatRes.json().catch(() => null);
+            if (!pChatRes.ok || !pChatJson || pChatJson.status !== "success") {
+              throw new Error((pChatJson && pChatJson.message) || `Chatbox AI phản hồi lỗi (HTTP ${pChatRes.status})`);
+            }
+            chatData = pChatJson.data || {};
+          } catch (chatProxyErr) {
+            if (window.location.protocol !== "https:") {
+              const formData = new FormData();
+              formData.append("text", promptText);
+              const directChatRes = await fetch("http://agatewayi.5svisions.com:7777/api/chat", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + token },
+                body: formData
+              });
+              if (!directChatRes.ok) throw new Error(`Chatbox AI phản hồi lỗi (HTTP ${directChatRes.status})`);
+              chatData = await directChatRes.json();
+            } else {
+              throw chatProxyErr;
+            }
           }
-
-          const chatData = await chatRes.json();
           console.log("Chatbox AI response:", chatData);
 
           // Lấy ticket_id từ response: ưu tiên field ticket_id, nếu không có thì parse từ text response
