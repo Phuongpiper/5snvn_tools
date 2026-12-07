@@ -1543,9 +1543,62 @@
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
     }
 
+    .g-chat-hub-item.pinned {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
     .g-chat-hub-item.unread {
       background: #eef2ff;
       border-color: #a5b4fc;
+    }
+
+    .g-chat-hub-item.pinned.unread {
+      box-shadow: inset 3px 0 0 #f59e0b;
+    }
+
+    .g-chat-hub-item-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .g-chat-pin-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      opacity: 0.45;
+      transition: all 0.15s ease;
+    }
+
+    .g-chat-hub-item:hover .g-chat-pin-btn {
+      opacity: 1;
+    }
+
+    .g-chat-pin-btn:hover {
+      background: #e2e8f0;
+      color: #334155;
+      opacity: 1;
+    }
+
+    .g-chat-pin-btn.pinned {
+      opacity: 1;
+      color: #d97706;
+      background: #fef3c7;
+    }
+
+    .g-chat-pin-btn.pinned:hover {
+      background: #fde68a;
+      color: #b45309;
     }
 
     .g-chat-hub-item-top {
@@ -6008,11 +6061,36 @@
         return tasks;
       }
 
+      const GCHAT_PINNED_ROOMS_KEY = "dms_gchat_pinned_rooms_v1";
+
+      function getPinnedChatRoomsMap() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(GCHAT_PINNED_ROOMS_KEY) || "{}");
+          return (parsed && typeof parsed === "object") ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function togglePinChatRoom(taskId) {
+        const key = String(taskId || "");
+        if (!key) return;
+        const map = getPinnedChatRoomsMap();
+        if (map[key]) {
+          delete map[key];
+        } else {
+          map[key] = Date.now();
+        }
+        try { localStorage.setItem(GCHAT_PINNED_ROOMS_KEY, JSON.stringify(map)); } catch (_) {}
+        renderGlobalChatHubList();
+      }
+
       function getGlobalActiveChatConversations() {
         let tasks = [];
         try { tasks = JSON.parse(localStorage.getItem("app_tasks_data") || "[]") || []; } catch (_) {}
         const me = getCurrentMember();
         const readMap = getReadMap();
+        const pinnedMap = getPinnedChatRoomsMap();
         const list = [];
 
         Object.entries(gLatestChatMeta || {}).forEach(([tid, info]) => {
@@ -6026,11 +6104,15 @@
             task: task || { id: tid, issue: `Task #${tid}`, project: "", priority: "P3", status: "Pending" },
             meta: info,
             unreadCount,
+            pinnedAt: Number(pinnedMap[String(tid)] || 0),
             lastAt: Number(info.lastAt || 0)
           });
         });
 
         list.sort((a, b) => {
+          if ((a.pinnedAt > 0) !== (b.pinnedAt > 0)) {
+            return a.pinnedAt > 0 ? -1 : 1;
+          }
           if ((a.unreadCount > 0) !== (b.unreadCount > 0)) {
             return a.unreadCount > 0 ? -1 : 1;
           }
@@ -6124,26 +6206,47 @@
             ? `<span class="g-chat-hub-unread-pill">${c.unreadCount > 99 ? "99+" : c.unreadCount}</span>`
             : `<span class="g-chat-hub-msg-count">${m.count} tin</span>`;
 
+          const isPinned = c.pinnedAt > 0;
           return `
-            <button type="button" class="g-chat-hub-item ${isUnread ? 'unread' : ''}" data-chat-tid="${escGlobalHtml(c.taskId)}">
+            <div role="button" tabindex="0" class="g-chat-hub-item ${isPinned ? 'pinned' : ''} ${isUnread ? 'unread' : ''}" data-chat-tid="${escGlobalHtml(c.taskId)}">
               <div class="g-chat-hub-item-top">
                 <div class="g-chat-hub-item-badges">${projHtml}${prioHtml}${statusHtml}</div>
-                <span class="g-chat-hub-time">${formatRelChatTime(c.lastAt)}</span>
+                <div class="g-chat-hub-item-right">
+                  <span class="g-chat-hub-time">${formatRelChatTime(c.lastAt)}</span>
+                  <button type="button" class="g-chat-pin-btn ${isPinned ? 'pinned' : ''}" data-pin-tid="${escGlobalHtml(c.taskId)}" title="${isPinned ? 'Bỏ ghim cuộc trò chuyện' : 'Ghim cuộc trò chuyện lên đầu'}">
+                    <i class="fa-solid fa-thumbtack"></i>
+                  </button>
+                </div>
               </div>
               <div class="g-chat-hub-issue" title="${escGlobalHtml(t.issue)}">${escGlobalHtml(t.issue)}</div>
               <div class="g-chat-hub-item-bot">
                 <div class="g-chat-hub-preview">${senderPrefix}${preview}</div>
                 ${rightMeta}
               </div>
-            </button>
+            </div>
           `;
         }).join("");
 
-        listEl.querySelectorAll(".g-chat-hub-item[data-chat-tid]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const tid = btn.getAttribute("data-chat-tid");
+        listEl.querySelectorAll(".g-chat-pin-btn[data-pin-tid]").forEach(pinBtn => {
+          pinBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const tid = pinBtn.getAttribute("data-pin-tid");
+            togglePinChatRoom(tid);
+          });
+        });
+
+        listEl.querySelectorAll(".g-chat-hub-item[data-chat-tid]").forEach(item => {
+          const openRoom = () => {
+            const tid = item.getAttribute("data-chat-tid");
             closeGlobalChatHub();
             jumpToTaskChat(tid);
+          };
+          item.addEventListener("click", openRoom);
+          item.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openRoom();
+            }
           });
         });
       }
