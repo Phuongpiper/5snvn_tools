@@ -180,34 +180,32 @@ async function loginHelpdesk(username, password, allowDefaultFallback = true) {
     }, postData);
   };
 
-  let res = await tryLogin(user, pwd);
-  if (res.status === 200 && res.data && res.data.access_token) {
-    return res.data;
-  }
-
-  // Fallback sang mật khẩu dự phòng "1" nếu bị 401
-  if (res.status === 401 && pwd !== "1") {
-    const fallbackRes = await tryLogin(user, "1");
-    if (fallbackRes.status === 200 && fallbackRes.data && fallbackRes.data.access_token) {
-      return fallbackRes.data;
+  const pwdCandidates = Array.from(new Set([pwd, DEFAULT_PASSWORD, "123456", "1"].filter(Boolean)));
+  let lastRes = null;
+  for (const cand of pwdCandidates) {
+    const res = await tryLogin(user, cand);
+    lastRes = res;
+    if (res.status === 200 && res.data && res.data.access_token) {
+      return Object.assign({}, res.data, { loggedInUsername: user, usedFallback: false });
     }
+    if (res.status !== 401) break;
   }
 
   // Fallback sang tài khoản mặc định Tánh nếu nhân viên chưa có account trên Helpdesk mới
   if (allowDefaultFallback && user.toLowerCase() !== DEFAULT_USERNAME.toLowerCase()) {
-    let defRes = await tryLogin(DEFAULT_USERNAME, DEFAULT_PASSWORD);
-    if (defRes.status === 200 && defRes.data && defRes.data.access_token) {
-      return defRes.data;
-    }
-    if (DEFAULT_PASSWORD !== "1") {
-      defRes = await tryLogin(DEFAULT_USERNAME, "1");
+    const defCandidates = Array.from(new Set([DEFAULT_PASSWORD, "123456", "1"].filter(Boolean)));
+    for (const cand of defCandidates) {
+      const defRes = await tryLogin(DEFAULT_USERNAME, cand);
       if (defRes.status === 200 && defRes.data && defRes.data.access_token) {
-        return defRes.data;
+        return Object.assign({}, defRes.data, { loggedInUsername: DEFAULT_USERNAME, usedFallback: true });
       }
+      if (defRes.status !== 401) break;
     }
   }
 
-  throw new Error(`Login Helpdesk thất bại (HTTP ${res.status}): ${JSON.stringify(res.data || res.body)}`);
+  const errStatus = lastRes ? lastRes.status : 0;
+  const errBody = lastRes ? (lastRes.data || lastRes.body) : "No response";
+  throw new Error(`Login Helpdesk thất bại (HTTP ${errStatus}): ${JSON.stringify(errBody)}`);
 }
 
 function normalizeTicket(t) {

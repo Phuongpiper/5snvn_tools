@@ -8191,9 +8191,13 @@
               } catch (_) {}
               return null;
             };
-            let d = await tryLogin(agentUsername, "NVNchatbox@666") || await tryLogin(agentUsername, "1");
+            let d = await tryLogin(agentUsername, "NVNchatbox@666")
+              || await tryLogin(agentUsername, "123456")
+              || await tryLogin(agentUsername, "1");
             if (!d && agentUsername !== "tanh.h.bui.3811") {
-              d = await tryLogin("tanh.h.bui.3811", "NVNchatbox@666") || await tryLogin("tanh.h.bui.3811", "1");
+              d = await tryLogin("tanh.h.bui.3811", "NVNchatbox@666")
+                || await tryLogin("tanh.h.bui.3811", "123456")
+                || await tryLogin("tanh.h.bui.3811", "1");
             }
             if (!d || !d.access_token) throw new Error("Login Helpdesk thất bại");
             return d;
@@ -11783,8 +11787,9 @@
                 return r.ok ? await r.json() : null;
               };
               const d = await tryDirect(agentId, "NVNchatbox@666")
+                || await tryDirect(agentId, "123456")
                 || await tryDirect(agentId, "1")
-                || (agentId !== "tanh.h.bui.3811" ? (await tryDirect("tanh.h.bui.3811", "NVNchatbox@666") || await tryDirect("tanh.h.bui.3811", "1")) : null);
+                || (agentId !== "tanh.h.bui.3811" ? (await tryDirect("tanh.h.bui.3811", "NVNchatbox@666") || await tryDirect("tanh.h.bui.3811", "123456") || await tryDirect("tanh.h.bui.3811", "1")) : null);
               if (d && d.access_token) token = d.access_token;
             }
             if (!token) throw proxyErr;
