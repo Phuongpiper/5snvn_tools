@@ -4016,12 +4016,12 @@
     .tchat-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.35);
-      backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(3px);
       z-index: 9500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tchat-overlay.show {
@@ -4052,11 +4052,14 @@
       z-index: 9550;
       display: flex;
       flex-direction: row;
-      transform: translateX(104%);
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.22s ease;
+      opacity: 0;
+      transform: translateX(100%);
+      will-change: transform, opacity;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, width 0.22s ease;
     }
 
     .tchat-drawer.show {
+      opacity: 1;
       transform: translateX(0);
     }
 
@@ -6243,9 +6246,21 @@
 
       document.body.classList.add("has-tchat-drawer-open");
       closeChatHubPopover();
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "TASK_CHAT_DRAWER_OPENED" }, "*");
+        }
+      } catch (_) {}
       notifyParentChatOverlayState();
-      document.getElementById("taskChatOverlay")?.classList.add("show");
-      document.getElementById("taskChatDrawer")?.classList.add("show");
+      const overlayEl = document.getElementById("taskChatOverlay");
+      const drawerEl = document.getElementById("taskChatDrawer");
+      // Đảm bảo hiệu ứng trượt vào mượt mà kể cả lần đầu mở overlay
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlayEl?.classList.add("show");
+          drawerEl?.classList.add("show");
+        });
+      });
       const isOpenedFixed = t && String(t.status || "").trim().toLowerCase() === "cố định";
       switchChatSidebarType(isOpenedFixed ? "fixed" : "regular", true);
       renderChatSidebarList();
@@ -6272,17 +6287,32 @@
     window.openTaskChat = openTaskChat;
 
     function closeTaskChat() {
+      const wasOverlay = document.body.classList.contains("chat-only-overlay");
       activeChatTaskId = null;
       if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
       document.body.classList.remove("has-tchat-drawer-open");
-      document.documentElement.classList.remove("chat-only-overlay");
-      document.body.classList.remove("chat-only-overlay");
       document.getElementById("taskChatOverlay")?.classList.remove("show");
       document.getElementById("taskChatDrawer")?.classList.remove("show");
       document.getElementById("tchatMentionPopup")?.classList.remove("show");
       document.getElementById("tchatEmojiPopup")?.classList.remove("show");
       updateChatHubBubble();
       notifyParentChatOverlayState();
+
+      const finishClose = () => {
+        if (activeChatTaskId) return; // Người dùng vừa mở lại phòng khác trong lúc đang trượt đóng
+        document.documentElement.classList.remove("chat-only-overlay");
+        document.body.classList.remove("chat-only-overlay");
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "TASK_CHAT_CLOSED" }, "*");
+          }
+        } catch (_) {}
+      };
+      if (wasOverlay) {
+        setTimeout(finishClose, 280); // Chờ trượt đóng mượt xong rồi mới ẩn lớp iframe
+      } else {
+        finishClose();
+      }
     }
     window.closeTaskChat = closeTaskChat;
 
@@ -8107,6 +8137,12 @@
     window.addEventListener("load", () => {
       if (window.self !== window.top) {
         document.body.classList.add("in-iframe");
+        try {
+          if (location.search.includes("chatOverlay=1") || sessionStorage.getItem("dms_pending_open_chat_overlay") === "1") {
+            document.documentElement.classList.add("chat-only-overlay");
+            document.body.classList.add("chat-only-overlay");
+          }
+        } catch (_) {}
       }
       try {
         const pendingId = sessionStorage.getItem("dms_pending_open_chat_id");

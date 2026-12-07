@@ -6190,16 +6190,15 @@
         const isAlreadyOnTaskTab = frame.classList.contains("active");
         const msgType = isAlreadyOnTaskTab ? "OPEN_TASK_CHAT" : "OPEN_TASK_CHAT_OVERLAY";
 
-        if (!isAlreadyOnTaskTab) {
-          // Mở khung chat nổi trực tiếp đè lên tab hiện tại — KHÔNG chuyển tab!
-          if (frame.dataset.src && (!frame.src || frame.src.endsWith("about:blank"))) {
-            frame.src = frame.dataset.src;
+        try {
+          sessionStorage.setItem("dms_pending_open_chat_id", tid);
+          if (!isAlreadyOnTaskTab) {
+            sessionStorage.setItem("dms_pending_open_chat_overlay", "1");
+          } else {
+            sessionStorage.removeItem("dms_pending_open_chat_overlay");
           }
-          frame.classList.add("chat-overlay-mode");
-          document.body.classList.add("task-chat-drawer-open");
-        }
+        } catch (_) {}
 
-        try { sessionStorage.setItem("dms_pending_open_chat_id", tid); } catch (_) {}
         const sendOpen = () => {
           try {
             if (frame && frame.contentWindow) {
@@ -6207,10 +6206,26 @@
             }
           } catch (_) {}
         };
-        sendOpen();
-        frame.addEventListener("load", () => setTimeout(sendOpen, 150), { once: true });
-        setTimeout(sendOpen, 350);
-        setTimeout(sendOpen, 900);
+
+        if (!isAlreadyOnTaskTab) {
+          const isUnloaded = frame.dataset.src && (!frame.src || frame.src.endsWith("about:blank"));
+          if (isUnloaded) {
+            // Load iframe trước rồi mới bật overlay khi khung chat sẵn sàng -> không bị chớp hay kẹt nút
+            frame.addEventListener("load", () => {
+              setTimeout(sendOpen, 80);
+              setTimeout(sendOpen, 350);
+            }, { once: true });
+            frame.src = frame.dataset.src + (frame.dataset.src.includes("?") ? "&" : "?") + "chatOverlay=1";
+          } else {
+            frame.classList.add("chat-overlay-mode");
+            document.body.classList.add("task-chat-drawer-open");
+            sendOpen();
+            setTimeout(sendOpen, 250);
+          }
+        } else {
+          sendOpen();
+          setTimeout(sendOpen, 250);
+        }
       }
 
       function showChatToast(taskId, taskTitle, summary, isMentionOrAssigned) {
@@ -7218,12 +7233,21 @@
             updateSidebarUnreadIndicator(meta);
             updateGlobalChatBubble(meta);
           } catch (_) {}
+        } else if (e.data && e.data.type === "TASK_CHAT_DRAWER_OPENED") {
+          const frame = document.getElementById("taskPendingFrame");
+          if (frame && !frame.classList.contains("active")) {
+            frame.classList.add("chat-overlay-mode");
+          }
+          document.body.classList.add("task-chat-drawer-open");
+        } else if (e.data && e.data.type === "TASK_CHAT_CLOSED") {
+          document.getElementById("taskPendingFrame")?.classList.remove("chat-overlay-mode");
+          document.body.classList.remove("task-chat-drawer-open");
+          try { sessionStorage.removeItem("dms_pending_open_chat_overlay"); } catch (_) {}
         } else if (e.data && e.data.type === "TASK_CHAT_OVERLAY_STATE") {
           document.body.classList.toggle("task-has-due-btn", Boolean(e.data.hasDueBtn));
           document.body.classList.toggle("task-due-sidebar-open", Boolean(e.data.sidebarOpen));
-          document.body.classList.toggle("task-chat-drawer-open", Boolean(e.data.chatDrawerOpen));
-          if (!e.data.chatDrawerOpen) {
-            document.getElementById("taskPendingFrame")?.classList.remove("chat-overlay-mode");
+          if (document.body.classList.contains("on-task-pending-tab")) {
+            document.body.classList.toggle("task-chat-drawer-open", Boolean(e.data.chatDrawerOpen));
           }
           if (typeof e.data.alignedRight === "number" && e.data.alignedRight > 0) {
             document.documentElement.style.setProperty("--gchat-task-right", e.data.alignedRight + "px");
