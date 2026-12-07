@@ -1205,13 +1205,32 @@
       color: #ffffff;
       border: none;
       box-shadow: 0 4px 14px rgba(79, 70, 229, 0.38);
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       z-index: 9450;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 19px;
       transition: transform 0.2s ease, bottom 0.22s ease, right 0.25s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .g-chat-fab.custom-pos {
+      right: auto !important;
+      bottom: auto !important;
+    }
+
+    .g-chat-fab.is-dragging {
+      cursor: grabbing !important;
+      transition: none !important;
+      transform: scale(1.06) !important;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.5) !important;
+    }
+
+    body.gchat-dragging .tab-frame {
+      pointer-events: none !important;
     }
 
     body.on-task-pending-tab.task-has-due-btn .g-chat-fab {
@@ -1304,6 +1323,11 @@
     body.on-task-pending-tab.task-due-sidebar-open .g-chat-hub-popover {
       right: calc(var(--gchat-task-right, 334px) + 58px);
       bottom: 24px;
+    }
+
+    .g-chat-hub-popover.custom-pos {
+      right: auto !important;
+      bottom: auto !important;
     }
 
     .g-chat-hub-popover.show {
@@ -6047,6 +6071,67 @@
         document.getElementById("gChatHubPopover")?.classList.remove("show");
       }
 
+      const GCHAT_FAB_POS_KEY = "dms_gchat_fab_pos_v1";
+
+      function clampFabCoords(left, top, fab) {
+        const w = (fab && fab.offsetWidth) || 48;
+        const h = (fab && fab.offsetHeight) || 48;
+        const pad = 8;
+        const maxLeft = Math.max(pad, window.innerWidth - w - pad);
+        const maxTop = Math.max(pad, window.innerHeight - h - pad);
+        return {
+          left: Math.min(Math.max(pad, Math.round(left)), maxLeft),
+          top: Math.min(Math.max(pad, Math.round(top)), maxTop)
+        };
+      }
+
+      function applySavedFabPosition(fab) {
+        if (!fab) return;
+        try {
+          const raw = localStorage.getItem(GCHAT_FAB_POS_KEY);
+          if (!raw) return;
+          const pos = JSON.parse(raw);
+          if (typeof pos?.left === "number" && typeof pos?.top === "number") {
+            const clamped = clampFabCoords(pos.left, pos.top, fab);
+            fab.classList.add("custom-pos");
+            fab.style.left = clamped.left + "px";
+            fab.style.top = clamped.top + "px";
+          }
+        } catch (_) {}
+      }
+
+      function positionGlobalChatHubPopover() {
+        const fab = document.getElementById("gChatFab");
+        const pop = document.getElementById("gChatHubPopover");
+        if (!fab || !pop) return;
+        if (!fab.classList.contains("custom-pos")) {
+          pop.classList.remove("custom-pos");
+          pop.style.left = "";
+          pop.style.top = "";
+          return;
+        }
+        const fabRect = fab.getBoundingClientRect();
+        const popW = Math.min(390, Math.max(260, window.innerWidth - 20));
+        const popH = Math.min(pop.offsetHeight || 460, Math.min(540, window.innerHeight - 24));
+        const gap = 12;
+        const pad = 10;
+
+        let left = fabRect.left - popW - gap;
+        if (left < pad) {
+          left = fabRect.right + gap;
+        }
+        left = Math.min(Math.max(pad, left), Math.max(pad, window.innerWidth - popW - pad));
+
+        let top = (fabRect.top + fabRect.height / 2) > (window.innerHeight / 2)
+          ? (fabRect.bottom - popH)
+          : fabRect.top;
+        top = Math.min(Math.max(pad, top), Math.max(pad, window.innerHeight - popH - pad));
+
+        pop.classList.add("custom-pos");
+        pop.style.left = Math.round(left) + "px";
+        pop.style.top = Math.round(top) + "px";
+      }
+
       function initGlobalChatBubbleControls() {
         const fab = document.getElementById("gChatFab");
         const pop = document.getElementById("gChatHubPopover");
@@ -6055,16 +6140,86 @@
         const tabUnread = document.getElementById("btnGChatTabUnread");
         const searchInp = document.getElementById("gChatHubSearchInput");
 
+        applySavedFabPosition(fab);
+
+        // Draggable FAB with Pointer Capture (smooth even over iframes)
+        let dragActive = false;
+        let dragMoved = false;
+        let suppressNextClick = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        fab?.addEventListener("pointerdown", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          const rect = fab.getBoundingClientRect();
+          dragActive = true;
+          dragMoved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+          try { fab.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        fab?.addEventListener("pointermove", (e) => {
+          if (!dragActive) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!dragMoved && Math.hypot(dx, dy) < 5) return;
+          if (!dragMoved) {
+            dragMoved = true;
+            fab.classList.add("is-dragging", "custom-pos");
+            document.body.classList.add("gchat-dragging");
+            if (pop && pop.classList.contains("show")) closeGlobalChatHub();
+          }
+          const clamped = clampFabCoords(origLeft + dx, origTop + dy, fab);
+          fab.style.left = clamped.left + "px";
+          fab.style.top = clamped.top + "px";
+        });
+
+        const endDrag = (e) => {
+          if (!dragActive) return;
+          dragActive = false;
+          try { if (e && e.pointerId !== undefined) fab.releasePointerCapture(e.pointerId); } catch (_) {}
+          document.body.classList.remove("gchat-dragging");
+          fab.classList.remove("is-dragging");
+          if (dragMoved) {
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 120);
+            const rect = fab.getBoundingClientRect();
+            const clamped = clampFabCoords(rect.left, rect.top, fab);
+            fab.style.left = clamped.left + "px";
+            fab.style.top = clamped.top + "px";
+            try {
+              localStorage.setItem(GCHAT_FAB_POS_KEY, JSON.stringify(clamped));
+            } catch (_) {}
+          }
+        };
+
+        fab?.addEventListener("pointerup", endDrag);
+        fab?.addEventListener("pointercancel", endDrag);
+
+        window.addEventListener("resize", () => {
+          if (!fab || !fab.classList.contains("custom-pos")) return;
+          const rect = fab.getBoundingClientRect();
+          const clamped = clampFabCoords(rect.left, rect.top, fab);
+          fab.style.left = clamped.left + "px";
+          fab.style.top = clamped.top + "px";
+          if (pop && pop.classList.contains("show")) positionGlobalChatHubPopover();
+        });
+
         fab?.addEventListener("click", async (e) => {
           e.stopPropagation();
+          if (suppressNextClick) return;
           if (!pop) return;
           const show = !pop.classList.contains("show");
           pop.classList.toggle("show", show);
           if (show) {
             renderGlobalChatHubList();
+            positionGlobalChatHubPopover();
             setTimeout(() => searchInp?.focus(), 60);
             await ensureTasksCachedForHub();
             renderGlobalChatHubList();
+            positionGlobalChatHubPopover();
           }
         });
 
