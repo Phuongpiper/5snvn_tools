@@ -158,6 +158,11 @@
       color: var(--text-muted);
     }
 
+    body.in-hub-iframe #projectPickerWrapper,
+    body.in-hub-iframe #userEmployeeChip {
+      display: none !important;
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -6317,6 +6322,35 @@
           };
         }
       } catch (_) { }
+
+      if (window.self !== window.top) {
+        document.body.classList.add("in-hub-iframe");
+      }
+
+      window.addEventListener("message", (e) => {
+        if (!e.data || typeof e.data !== "object") return;
+        if (e.data.type === "GLOBAL_PROJECT_CHANGED" && e.data.project) {
+          if (typeof setSelectedProject === "function") setSelectedProject(e.data.project);
+        } else if (e.data.type === "GLOBAL_MEMBER_CHANGED" && e.data.member) {
+          const chosen = e.data.member;
+          currentSelectedMember = Object.assign({}, chosen);
+          try {
+            localStorage.setItem(LS_CURRENT_MEMBER_KEY, JSON.stringify(currentSelectedMember));
+            localStorage.setItem("app_user_code", currentSelectedMember.code || "");
+            localStorage.setItem("app_user_name", currentSelectedMember.name || "");
+          } catch (_) {}
+          if (typeof updateHeaderMemberDisplay === "function") updateHeaderMemberDisplay();
+          if (typeof updateTempStaffDisplay === "function") updateTempStaffDisplay();
+          const modal = document.getElementById("memberModalBackdrop");
+          if (modal) modal.classList.remove("show");
+          if (typeof fetchTempNotesFromR2 === "function") fetchTempNotesFromR2(false);
+          sugFilterType = "mine";
+          if (typeof renderUnnotedSuggestions === "function") renderUnnotedSuggestions();
+          if (typeof showToast === "function") {
+            showToast(`Đã đổi nhân viên sang: ${currentSelectedMember.name}${currentSelectedMember.code ? ` [${currentSelectedMember.code}]` : ""}`, "fa-arrows-rotate");
+          }
+        }
+      });
 
       window.addEventListener("storage", (e) => {
         if (e.key === "app_projects_data") {
@@ -14245,6 +14279,7 @@
         } else {
           showToast(`Nhân viên hiện tại: ${currentSelectedMember.name} [${currentSelectedMember.code}]!`, "fa-user-check");
         }
+        try { if (window.self !== window.top) window.parent.postMessage({ type: "SYNC_GLOBAL_TOPBAR_CTX" }, "*"); } catch (_) {}
       };
 
       window.toggleAddNewMemberSection = function () {
@@ -18040,6 +18075,35 @@
           setSelectedProject(e.target.value);
         });
       }
+      if (window.self !== window.top) {
+        document.body.classList.add("in-hub-iframe");
+      }
+
+      window.addEventListener("message", (e) => {
+        if (!e.data || typeof e.data !== "object") return;
+        if (e.data.type === "GLOBAL_PROJECT_CHANGED" && e.data.project) {
+          if (typeof setSelectedProject === "function") setSelectedProject(e.data.project);
+        } else if (e.data.type === "GLOBAL_MEMBER_CHANGED" && e.data.member) {
+          const chosen = e.data.member;
+          currentSelectedMember = Object.assign({}, chosen);
+          try {
+            localStorage.setItem(LS_CURRENT_MEMBER_KEY, JSON.stringify(currentSelectedMember));
+            localStorage.setItem("app_user_code", currentSelectedMember.code || "");
+            localStorage.setItem("app_user_name", currentSelectedMember.name || "");
+          } catch (_) {}
+          if (typeof updateHeaderMemberDisplay === "function") updateHeaderMemberDisplay();
+          if (typeof updateTempStaffDisplay === "function") updateTempStaffDisplay();
+          const modal = document.getElementById("memberModalBackdrop");
+          if (modal) modal.classList.remove("show");
+          if (typeof fetchTempNotesFromR2 === "function") fetchTempNotesFromR2(false);
+          sugFilterType = "mine";
+          if (typeof renderUnnotedSuggestions === "function") renderUnnotedSuggestions();
+          if (typeof showToast === "function") {
+            showToast(`Đã đổi nhân viên sang: ${currentSelectedMember.name}${currentSelectedMember.code ? ` [${currentSelectedMember.code}]` : ""}`, "fa-arrows-rotate");
+          }
+        }
+      });
+
       window.addEventListener("storage", (e) => {
         if (e.key === "note_issue_selected_project" && e.newValue) {
           setSelectedProject(e.newValue);

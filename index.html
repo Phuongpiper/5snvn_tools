@@ -602,6 +602,255 @@
       flex-shrink: 0;
     }
 
+    /* ── Global Topbar Project & Employee Switchers ── */
+    .wh-ctx-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 4px;
+    }
+
+    .wh-ctx-wrap {
+      position: relative;
+    }
+
+    .wh-ctx-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 10px 0 6px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .wh-ctx-chip:hover,
+    .wh-ctx-wrap.open .wh-ctx-chip {
+      background: #ffffff;
+      border-color: #818cf8;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.12);
+    }
+
+    .wh-ctx-chip.project-chip {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+      border-color: #a7f3d0;
+    }
+
+    .wh-ctx-chip.project-chip:hover,
+    .wh-ctx-wrap.open .wh-ctx-chip.project-chip {
+      border-color: #10b981;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.16);
+    }
+
+    .wh-ctx-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      flex-shrink: 0;
+    }
+
+    .wh-ctx-chip.project-chip .wh-ctx-icon {
+      background: linear-gradient(135deg, #059669, #10b981);
+    }
+
+    .wh-ctx-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .wh-ctx-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wh-ctx-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .wh-ctx-sys-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .wh-ctx-switch-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wh-ctx-arrow {
+      font-size: 10px;
+      color: #64748b;
+      transition: transform 0.16s ease;
+    }
+
+    .wh-ctx-wrap.open .wh-ctx-arrow {
+      transform: rotate(180deg);
+    }
+
+    .wh-ctx-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 270px;
+      max-width: calc(100vw - 24px);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      z-index: 9600;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wh-ctx-wrap.open .wh-ctx-dropdown {
+      display: flex;
+    }
+
+    .wh-ctx-dd-search {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .wh-ctx-dd-search input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .wh-ctx-dd-search input:focus {
+      border-color: #6366f1;
+    }
+
+    .wh-ctx-dd-list {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .wh-ctx-dd-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.12s ease;
+      font-family: inherit;
+    }
+
+    .wh-ctx-dd-item:hover {
+      background: #f1f5f9;
+    }
+
+    .wh-ctx-dd-item.active {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+
+    .wh-ctx-dd-item-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .wh-ctx-dd-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wh-ctx-dd-meta {
+      font-size: 10.5px;
+      color: #64748b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .wh-ctx-dd-footer {
+      padding: 7px 10px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .wh-ctx-dd-manage {
+      border: none;
+      background: transparent;
+      color: #4f46e5;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .wh-ctx-dd-manage:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 760px) {
+      .wh-ctx-sub, .wh-ctx-switch-tag { display: none; }
+      .wh-ctx-chip { padding: 0 8px 0 5px; gap: 5px; }
+    }
+
     .wh-icon-btn {
       background: transparent;
       border: 1px solid transparent;
@@ -3294,6 +3543,56 @@
 
         <!-- Right side utilities -->
         <div class="workspace-right">
+          <!-- Global Project & Employee Context Switchers -->
+          <div class="wh-ctx-group" id="globalCtxGroup">
+            <!-- Project Switcher -->
+            <div class="wh-ctx-wrap" id="globalProjWrap">
+              <button type="button" class="wh-ctx-chip project-chip" id="btnGlobalProjChip" title="Đổi dự án đang làm việc">
+                <span class="wh-ctx-icon"><i class="fa-solid fa-diagram-project"></i></span>
+                <span class="wh-ctx-text">
+                  <span class="wh-ctx-sub">DỰ ÁN</span>
+                  <span class="wh-ctx-main">
+                    <span id="globalProjName">--</span>
+                    <span class="wh-ctx-sys-pill" id="globalProjSys" style="display:none;"></span>
+                  </span>
+                </span>
+                <i class="fa-solid fa-chevron-down wh-ctx-arrow"></i>
+              </button>
+              <div class="wh-ctx-dropdown" id="globalProjDropdown">
+                <div class="wh-ctx-dd-search">
+                  <input type="text" id="globalProjSearch" placeholder="Tìm dự án..." autocomplete="off" />
+                </div>
+                <div class="wh-ctx-dd-list" id="globalProjList"></div>
+                <div class="wh-ctx-dd-footer">
+                  <span id="globalProjCount">0 dự án</span>
+                  <button type="button" class="wh-ctx-dd-manage" id="btnGlobalManageProj">Quản lý dự án &rarr;</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Employee Switcher -->
+            <div class="wh-ctx-wrap" id="globalMemberWrap">
+              <button type="button" class="wh-ctx-chip" id="btnGlobalMemberChip" title="Đổi nhân viên đang làm việc trên máy này">
+                <span class="wh-ctx-icon"><i class="fa-solid fa-id-badge"></i></span>
+                <span class="wh-ctx-text">
+                  <span class="wh-ctx-sub" id="globalMemberCode">Chưa chọn</span>
+                  <span class="wh-ctx-main" id="globalMemberName">Chọn nhân viên</span>
+                </span>
+                <span class="wh-ctx-switch-tag"><i class="fa-solid fa-arrows-rotate"></i> Đổi</span>
+              </button>
+              <div class="wh-ctx-dropdown" id="globalMemberDropdown">
+                <div class="wh-ctx-dd-search">
+                  <input type="text" id="globalMemberSearch" placeholder="Tìm tên hoặc mã nhân viên..." autocomplete="off" />
+                </div>
+                <div class="wh-ctx-dd-list" id="globalMemberList"></div>
+                <div class="wh-ctx-dd-footer">
+                  <span id="globalMemberCount">0 nhân viên</span>
+                  <button type="button" class="wh-ctx-dd-manage" id="btnGlobalManageMember">Quản lý nhân viên &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Notifications -->
           <div class="topbar-notif-group">
             <!-- Upcoming Tasks -->
@@ -6786,6 +7085,12 @@
           updateGlobalChatBubble(gLatestChatMeta);
         });
         syncPinnedChatRoomsFromServer(false);
+        window.__refreshGlobalChatUserState = () => {
+          gLastPinnedSyncedKey = "";
+          syncPinnedChatRoomsFromServer(true);
+          updateSidebarUnreadIndicator(gLatestChatMeta);
+          updateGlobalChatBubble(gLatestChatMeta);
+        };
       }
 
       function bindIframeActivity() {
@@ -6935,6 +7240,268 @@
           }
         }, 50000);
       });
+    })();
+  </script>
+  <!-- ── Global Topbar Project & Employee Switcher Controller ── -->
+  <script>
+    (function () {
+      const projWrap = document.getElementById("globalProjWrap");
+      const projChip = document.getElementById("btnGlobalProjChip");
+      const projSearch = document.getElementById("globalProjSearch");
+      const projListEl = document.getElementById("globalProjList");
+      const projCountEl = document.getElementById("globalProjCount");
+      const projNameEl = document.getElementById("globalProjName");
+      const projSysEl = document.getElementById("globalProjSys");
+
+      const memWrap = document.getElementById("globalMemberWrap");
+      const memChip = document.getElementById("btnGlobalMemberChip");
+      const memSearch = document.getElementById("globalMemberSearch");
+      const memListEl = document.getElementById("globalMemberList");
+      const memCountEl = document.getElementById("globalMemberCount");
+      const memCodeEl = document.getElementById("globalMemberCode");
+      const memNameEl = document.getElementById("globalMemberName");
+
+      function escH(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function readStoredProjects() {
+        try {
+          const raw = JSON.parse(localStorage.getItem("app_projects_data") || "[]") || [];
+          return raw.map(p => typeof p === "string"
+            ? { name: p.trim(), system: "" }
+            : { name: String(p?.name || "").trim(), system: String(p?.system || "").trim(), color: p?.color || "" }
+          ).filter(p => p.name);
+        } catch (_) { return []; }
+      }
+
+      function readStoredMembers() {
+        try {
+          const raw = JSON.parse(localStorage.getItem("app_members_data") || "[]") || [];
+          return raw.map(m => typeof m === "string"
+            ? { name: m.trim(), code: "", extension: "" }
+            : { name: String(m?.name || "").trim(), code: String(m?.code || "").trim(), extension: String(m?.extension || "").trim() }
+          ).filter(m => m.name || m.code);
+        } catch (_) { return []; }
+      }
+
+      function getActiveProjectName() {
+        return (localStorage.getItem("note_issue_selected_project") || "").trim();
+      }
+
+      function getActiveMemberObj() {
+        try {
+          const raw = localStorage.getItem("dms_current_member");
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && (p.name || p.code)) return { name: String(p.name || "").trim(), code: String(p.code || "").trim(), extension: String(p.extension || "").trim() };
+          }
+          const n = (localStorage.getItem("app_user_name") || "").trim();
+          const c = (localStorage.getItem("app_user_code") || "").trim();
+          if (n || c) return { name: n, code: c, extension: "" };
+        } catch (_) {}
+        return null;
+      }
+
+      function broadcastToFrames(msg) {
+        document.querySelectorAll(".tab-frame").forEach(frame => {
+          try { frame.contentWindow?.postMessage(msg, "*"); } catch (_) {}
+        });
+      }
+
+      function renderGlobalContextChips() {
+        const projects = readStoredProjects();
+        const curProj = getActiveProjectName();
+        const pObj = projects.find(p => p.name.toUpperCase() === curProj.toUpperCase());
+        if (projNameEl) projNameEl.textContent = curProj || "Chọn dự án";
+        if (projSysEl) {
+          const sys = (pObj && pObj.system) ? pObj.system : "";
+          projSysEl.textContent = sys;
+          projSysEl.style.display = sys ? "inline-block" : "none";
+        }
+
+        const mem = getActiveMemberObj();
+        if (memCodeEl) memCodeEl.textContent = (mem && mem.code) ? mem.code : "CHƯA CHỌN";
+        if (memNameEl) memNameEl.textContent = (mem && mem.name) ? mem.name : "Chọn nhân viên";
+      }
+
+      function renderProjectDropdownList() {
+        if (!projListEl) return;
+        const projects = readStoredProjects();
+        const cur = getActiveProjectName().toUpperCase();
+        const q = (projSearch?.value || "").trim().toLowerCase();
+        if (projCountEl) projCountEl.textContent = `${projects.length} dự án`;
+
+        const filtered = projects.filter(p => !q || p.name.toLowerCase().includes(q) || (p.system || "").toLowerCase().includes(q));
+        if (!filtered.length) {
+          projListEl.innerHTML = `<div style="text-align:center; padding:18px 8px; font-size:12px; color:#94a3b8;">Không tìm thấy dự án</div>`;
+          return;
+        }
+
+        projListEl.innerHTML = filtered.map(p => {
+          const active = p.name.toUpperCase() === cur;
+          return `
+            <button type="button" class="wh-ctx-dd-item ${active ? 'active' : ''}" data-gproj="${escH(p.name)}">
+              <span class="wh-ctx-dd-item-left">
+                <span class="wh-ctx-dd-name">${escH(p.name)}</span>
+                ${p.system ? `<span class="wh-ctx-dd-meta">${escH(p.system)}</span>` : ""}
+              </span>
+              ${active ? `<i class="fa-solid fa-check" style="color:#4f46e5; font-size:12px;"></i>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        projListEl.querySelectorAll("[data-gproj]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pName = btn.getAttribute("data-gproj") || "";
+            if (!pName) return;
+            try { localStorage.setItem("note_issue_selected_project", pName); } catch (_) {}
+            projWrap?.classList.remove("open");
+            renderGlobalContextChips();
+            broadcastToFrames({ type: "GLOBAL_PROJECT_CHANGED", project: pName });
+          });
+        });
+      }
+
+      function renderMemberDropdownList() {
+        if (!memListEl) return;
+        const members = readStoredMembers();
+        const cur = getActiveMemberObj();
+        const curCode = (cur?.code || "").toLowerCase();
+        const curName = (cur?.name || "").toLowerCase();
+        const q = (memSearch?.value || "").trim().toLowerCase();
+        if (memCountEl) memCountEl.textContent = `${members.length} nhân viên`;
+
+        const filtered = members.filter(m => !q || m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q));
+        if (!filtered.length) {
+          memListEl.innerHTML = `<div style="text-align:center; padding:18px 8px; font-size:12px; color:#94a3b8;">Không tìm thấy nhân viên</div>`;
+          return;
+        }
+
+        memListEl.innerHTML = filtered.map((m, idx) => {
+          const active = (curCode && m.code.toLowerCase() === curCode) || (!curCode && curName && m.name.toLowerCase() === curName);
+          return `
+            <button type="button" class="wh-ctx-dd-item ${active ? 'active' : ''}" data-gmem-idx="${idx}">
+              <span class="wh-ctx-dd-item-left">
+                <span class="wh-ctx-dd-name">${escH(m.name || m.code)}</span>
+                ${m.code ? `<span class="wh-ctx-dd-meta">${escH(m.code)}${m.extension ? ` · Ext ${escH(m.extension)}` : ""}</span>` : ""}
+              </span>
+              ${active ? `<i class="fa-solid fa-check" style="color:#4f46e5; font-size:12px;"></i>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        memListEl.querySelectorAll("[data-gmem-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-gmem-idx"));
+            const chosen = filtered[idx];
+            if (!chosen) return;
+            try {
+              localStorage.setItem("dms_current_member", JSON.stringify(chosen));
+              localStorage.setItem("app_user_code", chosen.code || "");
+              localStorage.setItem("app_user_name", chosen.name || "");
+            } catch (_) {}
+            memWrap?.classList.remove("open");
+            renderGlobalContextChips();
+            broadcastToFrames({ type: "GLOBAL_MEMBER_CHANGED", member: chosen });
+            if (typeof window.__refreshGlobalChatUserState === "function") {
+              window.__refreshGlobalChatUserState();
+            }
+          });
+        });
+      }
+
+      async function ensureProjectsAndMembersLoaded() {
+        const hasP = readStoredProjects().length > 0;
+        const hasM = readStoredMembers().length > 0;
+        if (hasP && hasM) return;
+        try {
+          const [pRes, mRes] = await Promise.all([
+            !hasP ? fetch(`/api/r2-tasks?action=read_projects&t=${Date.now()}`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null) : null,
+            !hasM ? fetch(`/api/r2-tasks?action=read_members&t=${Date.now()}`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null) : null
+          ]);
+          if (pRes && pRes.status === "success") {
+            const list = pRes.data || pRes.projects || [];
+            if (Array.isArray(list) && list.length) {
+              try { localStorage.setItem("app_projects_data", JSON.stringify(list)); } catch (_) {}
+            }
+          }
+          if (mRes && mRes.status === "success") {
+            const list = (mRes.data || []).map(m => typeof m === "string"
+              ? { name: m.trim(), code: "", extension: "" }
+              : { name: String(m?.name || "").trim(), code: String(m?.code || "").trim(), extension: String(m?.extension || "").trim() }
+            );
+            if (list.length) {
+              try { localStorage.setItem("app_members_data", JSON.stringify(list)); } catch (_) {}
+            }
+          }
+          renderGlobalContextChips();
+        } catch (_) {}
+      }
+
+      projChip?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        memWrap?.classList.remove("open");
+        const willOpen = !projWrap?.classList.contains("open");
+        projWrap?.classList.toggle("open", willOpen);
+        if (willOpen) {
+          if (projSearch) projSearch.value = "";
+          renderProjectDropdownList();
+          setTimeout(() => projSearch?.focus(), 40);
+          await ensureProjectsAndMembersLoaded();
+          renderProjectDropdownList();
+        }
+      });
+
+      memChip?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        projWrap?.classList.remove("open");
+        const willOpen = !memWrap?.classList.contains("open");
+        memWrap?.classList.toggle("open", willOpen);
+        if (willOpen) {
+          if (memSearch) memSearch.value = "";
+          renderMemberDropdownList();
+          setTimeout(() => memSearch?.focus(), 40);
+          await ensureProjectsAndMembersLoaded();
+          renderMemberDropdownList();
+        }
+      });
+
+      projSearch?.addEventListener("input", renderProjectDropdownList);
+      memSearch?.addEventListener("input", renderMemberDropdownList);
+
+      document.getElementById("btnGlobalManageProj")?.addEventListener("click", () => {
+        projWrap?.classList.remove("open");
+        document.getElementById("btnTopProjects")?.click();
+      });
+
+      document.getElementById("btnGlobalManageMember")?.addEventListener("click", () => {
+        memWrap?.classList.remove("open");
+        document.getElementById("btnTopMembers")?.click();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (projWrap && !projWrap.contains(e.target)) projWrap.classList.remove("open");
+        if (memWrap && !memWrap.contains(e.target)) memWrap.classList.remove("open");
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (["note_issue_selected_project", "dms_current_member", "app_user_name", "app_user_code", "app_projects_data", "app_members_data"].includes(e.key)) {
+          renderGlobalContextChips();
+        }
+      });
+
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "SYNC_GLOBAL_TOPBAR_CTX") {
+          renderGlobalContextChips();
+          if (typeof window.__refreshGlobalChatUserState === "function") {
+            window.__refreshGlobalChatUserState();
+          }
+        }
+      });
+
+      renderGlobalContextChips();
+      ensureProjectsAndMembersLoaded();
     })();
   </script>
 </body>

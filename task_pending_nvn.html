@@ -8037,6 +8037,12 @@
           updateChatHubBubble();
           renderChatSidebarList();
         }
+      } else if (e.data && e.data.type === "GLOBAL_MEMBER_CHANGED") {
+        pullUserChatStateFromServer();
+        renderTasks();
+        updateChatHubBubble();
+        renderChatSidebarList();
+        if (activeChatTaskId) renderChatMessages(false);
       } else if (e.data && (e.data.type === "TAB_ACTIVATED" || e.data === "tab-activated")) {
         pullUserChatStateFromServer();
         renderTasks();
