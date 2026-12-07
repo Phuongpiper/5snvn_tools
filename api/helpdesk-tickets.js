@@ -250,7 +250,7 @@ function normalizeTicket(t) {
 
   return {
     id: t.id,
-    project: (t.project || "NVN").toUpperCase(),
+    project: (t.project && String(t.project).trim()) ? String(t.project).trim().toUpperCase() : "KHÔNG XÁC ĐỊNH",
     category: t.ticket_category || t.category || "HELPDESK",
     status: (t.status || "").toUpperCase(),
     priority: t.priority || "P3",

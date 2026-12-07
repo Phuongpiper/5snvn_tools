@@ -1930,7 +1930,7 @@
         }
       }
 
-      return "NVN"; // Default fallback
+      return "Không xác định";
     }
 
     function populateProjectFilter() {
@@ -1945,6 +1945,12 @@
         opt.textContent = p;
         sel.appendChild(opt);
       });
+      if (!projects.some(p => p.toLowerCase() === "không xác định")) {
+        const unkOpt = document.createElement("option");
+        unkOpt.value = "Không xác định";
+        unkOpt.textContent = "Không xác định";
+        sel.appendChild(unkOpt);
+      }
       if (current) sel.value = current;
     }
 

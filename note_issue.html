@@ -6800,7 +6800,7 @@
                     else if (cUpper.startsWith("HALEON")) proj = "Haleon";
                     else {
                       const m = cUpper.match(/^([A-Z0-9]+)-/);
-                      proj = m ? m[1] : "NVN";
+                      proj = m ? m[1] : "KHÔNG XÁC ĐỊNH";
                     }
                   }
                   // Cột E là Tên Solution chuẩn xác
@@ -7944,7 +7944,7 @@
               </div>
               <div>
                 <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Dự án / Phân loại</div>
-                <div style="font-size:12.5px; font-weight:700; color:var(--text-main);"><span style="background:#e0e7ff; color:#4338ca; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:800;">${escapeHTML(t.project || 'NVN')}</span> <span style="background:#f1f5f9; color:#475569; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:800;">${escapeHTML(t.category || 'HELPDESK')}</span></div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--text-main);"><span style="background:#e0e7ff; color:#4338ca; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:800;">${escapeHTML(t.project || 'Không xác định')}</span> <span style="background:#f1f5f9; color:#475569; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:800;">${escapeHTML(t.category || 'HELPDESK')}</span></div>
               </div>
               <div>
                 <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Hotline / SĐT</div>
@@ -8193,7 +8193,7 @@
           if (issue && issue.project) return String(issue.project).toUpperCase();
           const m = String(cd || "").match(/\[([A-Z]+)-DMS\]/i) || String(cd || "").match(/^\[([A-Z]+)\]/i);
           if (m) return m[1].toUpperCase();
-          return (typeof getSelectedProject === "function" ? getSelectedProject() : "NVN").toUpperCase();
+          return ((typeof getSelectedProject === "function" ? getSelectedProject() : "") || "Không xác định").toUpperCase();
         }
         const _projLabelClose = _extractProject(callDetails, matchedIssue);
 
@@ -8249,7 +8249,10 @@
         };
 
         const t = ticketObj || (Array.isArray(helpdeskTickets) ? helpdeskTickets.find(item => String(item.id) === String(ticketId)) : null);
-        const agentUsername = (t?.agentId || (typeof currentSelectedMember !== "undefined" && currentSelectedMember?.code) || "tanh.h.bui.3811").toLowerCase();
+        const agentUsername = (t?.agentId || (typeof currentSelectedMember !== "undefined" && currentSelectedMember?.code) || "").trim().toLowerCase();
+        if (!agentUsername) {
+          throw new Error("Chưa xác định được nhân viên thực hiện đóng Ticket. Vui lòng chọn nhân viên trước!");
+        }
 
         // 1. Lấy token xác thực (qua proxy HTTPS->HTTP để không bị Chrome chặn Mixed Content, fallback trực tiếp nếu chạy trên http)
         async function helpdeskProxyCall(actionName, payloadObj, directFn) {
@@ -11966,7 +11969,7 @@
               helpdeskTickets.unshift({
                 id: ticketIdNum,
                 status: "CLOSED",
-                project: (getSelectedProject && getSelectedProject()) || "NVN",
+                project: (getSelectedProject && getSelectedProject()) || "KHÔNG XÁC ĐỊNH",
                 solutionName: found.fields?.solution || found.result || "",
                 solutionCode: found.fields?.solutionCode || "",
                 phone: found.fields?.hotline || "",
@@ -12498,7 +12501,7 @@
       }
 
       function getIssueProjectName(iss) {
-        if (!iss) return "NVN";
+        if (!iss) return "KHÔNG XÁC ĐỊNH";
         if (iss.project && typeof iss.project === "string" && iss.project.trim()) {
           return iss.project.trim().toUpperCase();
         }
@@ -12507,7 +12510,7 @@
         if (m) return m[1].toUpperCase();
         const m2 = String(str).match(/\[([A-Za-z0-9_-]+?)(?:-[^\]]+)?\]/);
         if (m2) return m2[1].toUpperCase();
-        return "NVN";
+        return "KHÔNG XÁC ĐỊNH";
       }
 
       function isIssueInReportProjects(iss, selectedProjectsUpper) {
