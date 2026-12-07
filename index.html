@@ -6081,13 +6081,15 @@
         const mRect = mainEl ? mainEl.getBoundingClientRect() : {
           left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight
         };
+        const headerEl = mainEl ? mainEl.querySelector(".workspace-header") : null;
+        const hRect = headerEl ? headerEl.getBoundingClientRect() : null;
         const padLeft = 10;
         const padRight = 18; // chừa thanh cuộn bên phải iframe
         const padTop = 8;
         const padBottom = 10;
         const minLeft = Math.max(8, Math.round(mRect.left + padLeft));
         const maxLeft = Math.max(minLeft, Math.min(window.innerWidth - w - 8, Math.round(mRect.right - w - padRight)));
-        const minTop = Math.max(8, Math.round(mRect.top + padTop));
+        const minTop = Math.max(8, Math.round((hRect ? hRect.bottom : mRect.top) + padTop));
         const maxTop = Math.max(minTop, Math.min(window.innerHeight - h - 8, Math.round(mRect.bottom - h - padBottom)));
         return { w, h, minLeft, maxLeft, minTop, maxTop };
       }
@@ -6165,56 +6167,42 @@
 
         const edgeDists = [
           { edge: "left", dist: Math.abs(clampedLeft - b.minLeft) },
-          { edge: "right", dist: Math.abs(b.maxLeft - clampedLeft) },
-          { edge: "top", dist: Math.abs(clampedTop - b.minTop) },
-          { edge: "bottom", dist: Math.abs(b.maxTop - clampedTop) }
+          { edge: "right", dist: Math.abs(b.maxLeft - clampedLeft) }
         ].sort((a, c) => a.dist - c.dist);
 
-        const orderedEdges = preferredEdge
-          ? [preferredEdge, ...edgeDists.map(x => x.edge).filter(e => e !== preferredEdge)]
+        const validPref = (preferredEdge === "left" || preferredEdge === "right") ? preferredEdge : null;
+        const orderedEdges = validPref
+          ? [validPref, ...edgeDists.map(x => x.edge).filter(e => e !== validPref)]
           : edgeDists.map(x => x.edge);
 
         const findFreeOnEdge = (edge) => {
-          const isVerticalEdge = (edge === "left" || edge === "right");
-          const fixedCoord = edge === "left" ? b.minLeft
-            : edge === "right" ? b.maxLeft
-            : edge === "top" ? b.minTop
-            : b.maxTop;
-          const baseVar = isVerticalEdge ? clampedTop : clampedLeft;
-          const minVar = isVerticalEdge ? b.minTop : b.minLeft;
-          const maxVar = isVerticalEdge ? b.maxTop : b.maxLeft;
+          const fixedX = edge === "left" ? b.minLeft : b.maxLeft;
+          const baseY = clampedTop;
 
-          const testPos = (v) => {
-            const cv = Math.min(Math.max(minVar, Math.round(v)), maxVar);
-            const x = isVerticalEdge ? fixedCoord : cv;
-            const y = isVerticalEdge ? cv : fixedCoord;
-            return { edge, left: x, top: y, dist: Math.abs(cv - baseVar) };
+          const testPos = (y) => {
+            const cy = Math.min(Math.max(b.minTop, Math.round(y)), b.maxTop);
+            return { edge, left: fixedX, top: cy, dist: Math.abs(cy - baseY) };
           };
 
-          const initial = testPos(baseVar);
+          const initial = testPos(baseY);
           if (!hasAnyCollision(initial.left, initial.top, b.w, b.h, obstacles)) {
             return initial;
           }
 
-          // Collect candidate slots right outside obstacles + regular grid along the edge
+          // Collect candidate slots right above/below obstacles + regular grid along the vertical edge
           const candidates = new Set();
           obstacles.forEach(o => {
-            if (isVerticalEdge) {
-              candidates.add(o.top - b.h - 2);
-              candidates.add(o.bottom + 2);
-            } else {
-              candidates.add(o.left - b.w - 2);
-              candidates.add(o.right + 2);
-            }
+            candidates.add(o.top - b.h - 2);
+            candidates.add(o.bottom + 2);
           });
-          for (let step = 16; step <= (maxVar - minVar); step += 16) {
-            if (baseVar - step >= minVar) candidates.add(baseVar - step);
-            if (baseVar + step <= maxVar) candidates.add(baseVar + step);
+          for (let step = 16; step <= (b.maxTop - b.minTop); step += 16) {
+            if (baseY - step >= b.minTop) candidates.add(baseY - step);
+            if (baseY + step <= b.maxTop) candidates.add(baseY + step);
           }
 
           let best = null;
-          candidates.forEach(v => {
-            const p = testPos(v);
+          candidates.forEach(y => {
+            const p = testPos(y);
             if (!hasAnyCollision(p.left, p.top, b.w, b.h, obstacles)) {
               if (!best || p.dist < best.dist) best = p;
             }
@@ -6227,12 +6215,12 @@
           if (hit) return hit;
         }
 
-        // Fallback to nearest edge clamped
+        // Fallback to nearest left/right edge clamped
         const fallbackEdge = orderedEdges[0];
         return {
           edge: fallbackEdge,
-          left: fallbackEdge === "left" ? b.minLeft : (fallbackEdge === "right" ? b.maxLeft : clampedLeft),
-          top: fallbackEdge === "top" ? b.minTop : (fallbackEdge === "bottom" ? b.maxTop : clampedTop)
+          left: fallbackEdge === "left" ? b.minLeft : b.maxLeft,
+          top: clampedTop
         };
       }
 
