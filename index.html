@@ -5850,6 +5850,12 @@
         catch (_) { return {}; }
       }
 
+      function saveReadMap(mapObj) {
+        const me = getCurrentMember();
+        const suffix = me ? (me.code || me.name).toLowerCase().replace(/[^a-z0-9]/g, "_") : "guest";
+        try { localStorage.setItem("dms_chat_read_" + suffix, JSON.stringify(mapObj || {})); } catch (_) {}
+      }
+
       function getNotifiedIds() {
         try { return JSON.parse(localStorage.getItem(CHAT_NOTIFIED_MSG_KEY) || "{}") || {}; }
         catch (_) { return {}; }
@@ -6114,12 +6120,36 @@
         if (gPinnedSyncInFlight) return;
         gPinnedSyncInFlight = true;
         try {
-          const r = await fetch(`/api/r2-task-chat?action=get_pinned_rooms&memberKey=${encodeURIComponent(memberKey)}&t=${Date.now()}`, { cache: "no-cache" });
+          const r = await fetch(`/api/r2-task-chat?action=get_user_state&memberKey=${encodeURIComponent(memberKey)}&t=${Date.now()}`, { cache: "no-cache" });
           if (r.ok) {
             const d = await r.json();
-            if (d && d.status === "success" && d.pinned && typeof d.pinned === "object") {
-              writePinnedCacheForMember(memberKey, d.pinned);
+            if (d && d.status === "success") {
+              if (d.pinned && typeof d.pinned === "object") {
+                writePinnedCacheForMember(memberKey, d.pinned);
+              }
+              if (d.readMap && typeof d.readMap === "object") {
+                const localRead = getReadMap();
+                let readChanged = false;
+                Object.entries(d.readMap).forEach(([tid, ts]) => {
+                  const numTs = Number(ts || 0);
+                  if (numTs > Number(localRead[tid] || 0)) {
+                    localRead[tid] = numTs;
+                    readChanged = true;
+                  }
+                });
+                if (readChanged) {
+                  saveReadMap(localRead);
+                  try {
+                    const taskFrame = document.getElementById("taskPendingFrame");
+                    if (taskFrame && taskFrame.contentWindow) {
+                      taskFrame.contentWindow.postMessage({ type: "CHAT_READ_STATE_PUSH", readMap: localRead }, "*");
+                    }
+                  } catch (_) {}
+                }
+              }
               gLastPinnedSyncedKey = memberKey;
+              updateSidebarUnreadIndicator(gLatestChatMeta);
+              updateGlobalChatBubble(gLatestChatMeta);
               if (document.getElementById("gChatHubPopover")?.classList.contains("show")) {
                 renderGlobalChatHubList();
               }
@@ -6758,9 +6788,16 @@
         });
       }
 
+      let gLastUserStateSyncAt = 0;
+
       async function checkChatMetaAndNotify(force = false) {
         try {
           lastCheckAt = Date.now();
+          // Đồng bộ trạng thái đã đọc & ghim theo nhân viên định kỳ (~30s hoặc khi force)
+          if (force || (Date.now() - gLastUserStateSyncAt >= 30000)) {
+            gLastUserStateSyncAt = Date.now();
+            syncPinnedChatRoomsFromServer(true);
+          }
           const vParam = (!force && lastMetaVersion) ? `&v=${encodeURIComponent(lastMetaVersion)}` : "";
           const r = await fetch(`/api/r2-task-chat?action=meta${vParam}&t=${Date.now()}`, {
             cache: "no-cache",

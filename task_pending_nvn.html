@@ -5678,6 +5678,28 @@
       return false;
     }
 
+    const lastReadSyncSentMap = {}; // taskId -> last synced readAt
+
+    function syncReadStateToServer(taskId, readAt) {
+      const me = getCurrentChatMember();
+      const memberKey = ((me && (me.code || me.name)) || "").trim().toLowerCase();
+      if (!memberKey || !taskId) return;
+      const tid = String(taskId);
+      const prevSent = Number(lastReadSyncSentMap[tid] || 0);
+      if (readAt <= prevSent + 1500) return; // Tránh ghi R2 lặp lại liên tục khi poll
+      lastReadSyncSentMap[tid] = readAt;
+      fetch(getChatEndpoint(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "mark_read",
+          taskId: tid,
+          memberKey,
+          readAt
+        })
+      }).catch(() => {});
+    }
+
     function markTaskChatRead(taskId) {
       if (!taskId) return;
       const map = getChatReadMap();
@@ -5693,8 +5715,10 @@
           if (Number(m.createdAt || 0) > maxTs) maxTs = Number(m.createdAt);
         }
       }
-      map[String(taskId)] = Math.max(Date.now(), maxTs + 1);
+      const nextReadAt = Math.max(Date.now(), maxTs + 1);
+      map[String(taskId)] = nextReadAt;
       try { localStorage.setItem(getReadMapStorageKey(), JSON.stringify(map)); } catch (_) {}
+      syncReadStateToServer(taskId, nextReadAt);
       renderTasks();
       updateChatHubBubble();
       notifyParentChatSync();
@@ -7424,6 +7448,22 @@
         if (activeChatTaskId && chatRoomsMeta[String(activeChatTaskId)]) {
           markTaskChatRead(activeChatTaskId);
         } else {
+          renderTasks();
+          updateChatHubBubble();
+        }
+      } else if (e.data && e.data.type === "CHAT_READ_STATE_PUSH" && e.data.readMap) {
+        const localMap = getChatReadMap();
+        let changed = false;
+        Object.entries(e.data.readMap).forEach(([tid, ts]) => {
+          const numTs = Number(ts || 0);
+          if (numTs > Number(localMap[tid] || 0)) {
+            localMap[tid] = numTs;
+            lastReadSyncSentMap[String(tid)] = Math.max(Number(lastReadSyncSentMap[String(tid)] || 0), numTs);
+            changed = true;
+          }
+        });
+        if (changed) {
+          try { localStorage.setItem(getReadMapStorageKey(), JSON.stringify(localMap)); } catch (_) {}
           renderTasks();
           updateChatHubBubble();
         }

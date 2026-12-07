@@ -7,6 +7,7 @@ const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME_DYLAN || process.env.R2_BUCKET
 
 const META_KEY = "task_chats/_meta.json";
 const PINNED_ROOMS_KEY = "task_chats/_pinned_rooms.json";
+const READ_STATE_KEY = "task_chats/_read_state.json";
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB per file
 const CACHE_TTL_MS = 25000; // 25s Worker isolate RAM cache to save >95% R2 Class B reads
 const MAX_CACHED_ROOMS = 40;
@@ -19,6 +20,8 @@ function getMemCache() {
       metaTag: "",
       pinnedRooms: null,
       pinnedRoomsTs: 0,
+      readState: null,
+      readStateTs: 0,
       rooms: new Map() // taskId -> { data, ts }
     };
   }
@@ -274,6 +277,26 @@ async function savePinnedRoomsThroughCache(env, nextMap) {
   await r2PutJson(env, PINNED_ROOMS_KEY, nextMap);
 }
 
+async function getCachedReadState(env) {
+  const cache = getMemCache();
+  const now = Date.now();
+  if (cache.readState && (now - cache.readStateTs < CACHE_TTL_MS)) {
+    return cache.readState;
+  }
+  const { data } = await r2GetJson(env, READ_STATE_KEY, {});
+  const safeMap = (data && typeof data === "object" && !Array.isArray(data)) ? data : {};
+  cache.readState = safeMap;
+  cache.readStateTs = now;
+  return safeMap;
+}
+
+async function saveReadStateThroughCache(env, nextMap) {
+  const cache = getMemCache();
+  cache.readState = nextMap;
+  cache.readStateTs = Date.now();
+  await r2PutJson(env, READ_STATE_KEY, nextMap);
+}
+
 async function getCachedRoom(env, taskId) {
   const cache = getMemCache();
   const now = Date.now();
@@ -432,15 +455,19 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ status: "success", version: etag, meta: meta || {} });
     }
 
-    // ── 2B. GET PINNED CHAT ROOMS BY EMPLOYEE ────────────────────────────────
-    if (req.method === "GET" && action === "get_pinned_rooms") {
+    // ── 2B. GET PINNED CHAT ROOMS & READ STATE BY EMPLOYEE ───────────────────
+    if (req.method === "GET" && (action === "get_pinned_rooms" || action === "get_user_state")) {
       const memberKey = normalizeMemberPinKey(query.memberKey || query.memberCode || query.memberName);
       if (!memberKey) {
-        return res.status(200).json({ status: "success", memberKey: "", pinned: {} });
+        return res.status(200).json({ status: "success", memberKey: "", pinned: {}, readMap: {} });
       }
-      const allPinned = await getCachedPinnedRooms(env);
+      const [allPinned, allRead] = await Promise.all([
+        getCachedPinnedRooms(env),
+        getCachedReadState(env)
+      ]);
       const userPinned = (allPinned[memberKey] && typeof allPinned[memberKey] === "object") ? allPinned[memberKey] : {};
-      return res.status(200).json({ status: "success", memberKey, pinned: userPinned });
+      const userRead = (allRead[memberKey] && typeof allRead[memberKey] === "object") ? allRead[memberKey] : {};
+      return res.status(200).json({ status: "success", memberKey, pinned: userPinned, readMap: userRead });
     }
 
     // ── 3. GET MESSAGES FOR A SPECIFIC TASK ROOM ─────────────────────────────
@@ -557,6 +584,30 @@ module.exports = async function handler(req, res) {
           taskId,
           isPinned,
           pinned: userMap
+        });
+      }
+
+      if (bodyAction === "mark_read") {
+        const memberKey = normalizeMemberPinKey(payload.memberKey || payload.memberCode || payload.memberName);
+        if (!memberKey) {
+          return res.status(400).json({ status: "error", message: "Thiếu thông tin nhân viên để lưu trạng thái đã đọc" });
+        }
+        const readAt = Math.max(Date.now(), Number(payload.readAt || 0));
+        const allRead = await getCachedReadState(env);
+        const nextAll = Object.assign({}, allRead || {});
+        const userMap = Object.assign({}, (nextAll[memberKey] && typeof nextAll[memberKey] === "object") ? nextAll[memberKey] : {});
+        const prevTs = Number(userMap[taskId] || 0);
+        if (readAt > prevTs) {
+          userMap[taskId] = readAt;
+          nextAll[memberKey] = userMap;
+          await saveReadStateThroughCache(env, nextAll);
+        }
+        return res.status(200).json({
+          status: "success",
+          memberKey,
+          taskId,
+          readAt: userMap[taskId] || readAt,
+          readMap: userMap
         });
       }
 
