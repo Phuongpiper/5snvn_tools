@@ -204,8 +204,11 @@ async function loginHelpdesk(username, password, allowDefaultFallback = true) {
   }
 
   const errStatus = lastRes ? lastRes.status : 0;
+  if (errStatus === 401) {
+    throw new Error(`Không thể đăng nhập Helpdesk bằng tài khoản "${user}" (sai tên đăng nhập hoặc mật khẩu).`);
+  }
   const errBody = lastRes ? (lastRes.data || lastRes.body) : "No response";
-  throw new Error(`Login Helpdesk thất bại (HTTP ${errStatus}): ${JSON.stringify(errBody)}`);
+  throw new Error(`Login Helpdesk thất bại cho "${user}" (HTTP ${errStatus}): ${JSON.stringify(errBody)}`);
 }
 
 function normalizeTicket(t) {
@@ -458,7 +461,7 @@ module.exports = async function handler(req, res) {
         const auth = await loginHelpdesk(
           payload.username,
           payload.password,
-          payload.allowFallback !== false
+          payload.allowFallback === true
         );
         return res.status(200).json({ status: "success", ...auth });
       } catch (err) {

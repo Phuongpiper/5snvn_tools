@@ -8178,7 +8178,7 @@
           const authRes = await helpdeskProxyCall("proxy_login", {
             username: agentUsername,
             password: "NVNchatbox@666",
-            allowFallback: true
+            allowFallback: false
           }, async () => {
             const tryLogin = async (usr, pwd) => {
               try {
@@ -8191,15 +8191,12 @@
               } catch (_) {}
               return null;
             };
-            let d = await tryLogin(agentUsername, "NVNchatbox@666")
+            const d = await tryLogin(agentUsername, "NVNchatbox@666")
               || await tryLogin(agentUsername, "123456")
               || await tryLogin(agentUsername, "1");
-            if (!d && agentUsername !== "tanh.h.bui.3811") {
-              d = await tryLogin("tanh.h.bui.3811", "NVNchatbox@666")
-                || await tryLogin("tanh.h.bui.3811", "123456")
-                || await tryLogin("tanh.h.bui.3811", "1");
+            if (!d || !d.access_token) {
+              throw new Error(`Không thể đăng nhập Helpdesk bằng tài khoản "${agentUsername}". Vui lòng kiểm tra lại mật khẩu tài khoản Helpdesk!`);
             }
-            if (!d || !d.access_token) throw new Error("Login Helpdesk thất bại");
             return d;
           });
           token = authRes.access_token || "";
@@ -11755,8 +11752,11 @@
         }
 
         try {
-          // 1. Đăng nhập qua proxy /api/helpdesk-tickets (hỗ trợ cả HTTPS->HTTP không bị Chrome Mixed Content)
-          const agentId = (found.memberCode || "").trim().toLowerCase() || "tanh.h.bui.3811";
+          // 1. Đăng nhập qua proxy /api/helpdesk-tickets (KHÔNG tự chuyển sang tài khoản người khác nếu đăng nhập thất bại)
+          const agentId = (found.memberCode || (typeof currentSelectedMember !== "undefined" && currentSelectedMember?.code) || "").trim().toLowerCase();
+          if (!agentId) {
+            throw new Error("Chưa xác định mã nhân viên. Vui lòng chọn nhân viên trước khi tạo ticket!");
+          }
           const ep = (typeof getHelpdeskApiEndpoint === "function") ? getHelpdeskApiEndpoint() : "/api/helpdesk-tickets";
 
           let token = "";
@@ -11768,12 +11768,12 @@
                 action: "proxy_login",
                 username: agentId,
                 password: "NVNchatbox@666",
-                allowFallback: true
+                allowFallback: false
               })
             });
             const pLoginJson = await pLoginRes.json().catch(() => null);
             if (!pLoginRes.ok || !pLoginJson || !pLoginJson.access_token) {
-              throw new Error((pLoginJson && pLoginJson.message) || `Đăng nhập Helpdesk thất bại (HTTP ${pLoginRes.status})`);
+              throw new Error((pLoginJson && pLoginJson.message) || `Không thể đăng nhập Helpdesk bằng tài khoản "${agentId}" (HTTP ${pLoginRes.status}).`);
             }
             token = pLoginJson.access_token;
           } catch (proxyErr) {
@@ -11788,8 +11788,7 @@
               };
               const d = await tryDirect(agentId, "NVNchatbox@666")
                 || await tryDirect(agentId, "123456")
-                || await tryDirect(agentId, "1")
-                || (agentId !== "tanh.h.bui.3811" ? (await tryDirect("tanh.h.bui.3811", "NVNchatbox@666") || await tryDirect("tanh.h.bui.3811", "123456") || await tryDirect("tanh.h.bui.3811", "1")) : null);
+                || await tryDirect(agentId, "1");
               if (d && d.access_token) token = d.access_token;
             }
             if (!token) throw proxyErr;
@@ -11952,12 +11951,18 @@
 
         } catch (err) {
           console.error("Lỗi khi tự động tạo ticket bằng AI:", err);
-          showToast("Lỗi gửi AI: " + err.message + ". Vui lòng dùng Cách 2 mở tab!", "fa-triangle-exclamation", 6000);
+          showToast(err.message || "Lỗi gửi Chatbox AI", "fa-triangle-exclamation", 8000);
           if (btnAi) {
             btnAi.disabled = false;
             btnAi.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Thử lại hoặc Mở tab dán Ctrl + V';
           }
-          if (warnBox) warnBox.style.display = "none";
+          if (warnBox) {
+            warnBox.style.display = "block";
+            warnBox.style.background = "#fef2f2";
+            warnBox.style.border = "1px solid #fecaca";
+            warnBox.style.color = "#b91c1c";
+            warnBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHTML(err.message || "Lỗi đăng nhập hoặc gửi lệnh Chatbox AI")}`;
+          }
         } finally {
           // Giải phóng khóa sau 15 giây để phòng trường hợp lỗi mạng
           setTimeout(() => {
