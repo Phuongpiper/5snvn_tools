@@ -1497,10 +1497,21 @@
       bottom: 24px;
     }
 
-    body.on-task-pending-tab.task-chat-drawer-open .g-chat-fab,
-    body.on-task-pending-tab.task-chat-drawer-open .g-chat-hub-popover {
+    body.task-chat-drawer-open .g-chat-fab,
+    body.task-chat-drawer-open .g-chat-hub-popover {
       opacity: 0;
       pointer-events: none;
+    }
+
+    .tab-frame.chat-overlay-mode {
+      display: block !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 9520 !important;
+      background: transparent !important;
+      border: none !important;
     }
 
     .g-chat-fab:hover {
@@ -3709,6 +3720,13 @@
         updateMoreHighlight(button);
         updateWorkspaceTitle(targetId);
         document.body.classList.toggle("on-task-pending-tab", targetId === "taskPendingFrame");
+        const tpFrameEl = document.getElementById("taskPendingFrame");
+        if (tpFrameEl) {
+          tpFrameEl.classList.remove("chat-overlay-mode");
+          if (targetId === "taskPendingFrame") {
+            try { tpFrameEl.contentWindow?.postMessage({ type: "EXIT_CHAT_ONLY_OVERLAY" }, "*"); } catch (_) {}
+          }
+        }
         if (targetId !== "taskPendingFrame") {
           document.body.classList.remove("task-chat-drawer-open");
         }
@@ -6166,21 +6184,31 @@
 
       function jumpToTaskChat(taskId) {
         const tid = String(taskId);
-        try { sessionStorage.setItem("dms_pending_open_chat_id", tid); } catch (_) {}
-        const pendingBtn = document.querySelector('[data-frame-target="taskPendingFrame"]');
-        if (pendingBtn) pendingBtn.click();
         const frame = document.getElementById("taskPendingFrame");
+        if (!frame) return;
+
+        const isAlreadyOnTaskTab = frame.classList.contains("active");
+        const msgType = isAlreadyOnTaskTab ? "OPEN_TASK_CHAT" : "OPEN_TASK_CHAT_OVERLAY";
+
+        if (!isAlreadyOnTaskTab) {
+          // Mở khung chat nổi trực tiếp đè lên tab hiện tại — KHÔNG chuyển tab!
+          if (frame.dataset.src && (!frame.src || frame.src.endsWith("about:blank"))) {
+            frame.src = frame.dataset.src;
+          }
+          frame.classList.add("chat-overlay-mode");
+          document.body.classList.add("task-chat-drawer-open");
+        }
+
+        try { sessionStorage.setItem("dms_pending_open_chat_id", tid); } catch (_) {}
         const sendOpen = () => {
           try {
             if (frame && frame.contentWindow) {
-              frame.contentWindow.postMessage({ type: "OPEN_TASK_CHAT", taskId: tid }, "*");
+              frame.contentWindow.postMessage({ type: msgType, taskId: tid }, "*");
             }
           } catch (_) {}
         };
         sendOpen();
-        if (frame) {
-          frame.addEventListener("load", () => setTimeout(sendOpen, 150), { once: true });
-        }
+        frame.addEventListener("load", () => setTimeout(sendOpen, 150), { once: true });
         setTimeout(sendOpen, 350);
         setTimeout(sendOpen, 900);
       }
@@ -7194,6 +7222,9 @@
           document.body.classList.toggle("task-has-due-btn", Boolean(e.data.hasDueBtn));
           document.body.classList.toggle("task-due-sidebar-open", Boolean(e.data.sidebarOpen));
           document.body.classList.toggle("task-chat-drawer-open", Boolean(e.data.chatDrawerOpen));
+          if (!e.data.chatDrawerOpen) {
+            document.getElementById("taskPendingFrame")?.classList.remove("chat-overlay-mode");
+          }
           if (typeof e.data.alignedRight === "number" && e.data.alignedRight > 0) {
             document.documentElement.style.setProperty("--gchat-task-right", e.data.alignedRight + "px");
           }

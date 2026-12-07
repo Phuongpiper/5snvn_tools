@@ -4029,6 +4029,16 @@
       pointer-events: auto;
     }
 
+    html.chat-only-overlay,
+    body.chat-only-overlay {
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+
+    body.chat-only-overlay > *:not(#taskChatOverlay):not(#taskChatDrawer):not(#chatImageLightbox):not(#toast) {
+      display: none !important;
+    }
+
     .tchat-drawer {
       position: fixed;
       top: 0;
@@ -4348,7 +4358,17 @@
     }
 
     @media (max-width: 820px) {
-      .tchat-drawer { width: 100vw; }
+      html.chat-only-overlay,
+    body.chat-only-overlay {
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+
+    body.chat-only-overlay > *:not(#taskChatOverlay):not(#taskChatDrawer):not(#chatImageLightbox):not(#toast) {
+      display: none !important;
+    }
+
+    .tchat-drawer { width: 100vw; }
       .tchat-sidebar { width: 240px; }
     }
 
@@ -6255,6 +6275,8 @@
       activeChatTaskId = null;
       if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
       document.body.classList.remove("has-tchat-drawer-open");
+      document.documentElement.classList.remove("chat-only-overlay");
+      document.body.classList.remove("chat-only-overlay");
       document.getElementById("taskChatOverlay")?.classList.remove("show");
       document.getElementById("taskChatDrawer")?.classList.remove("show");
       document.getElementById("tchatMentionPopup")?.classList.remove("show");
@@ -8009,7 +8031,16 @@
     }
 
     window.addEventListener("message", (e) => {
-      if (e.data && e.data.type === "OPEN_TASK_CHAT" && e.data.taskId) {
+      if (e.data && e.data.type === "OPEN_TASK_CHAT_OVERLAY" && e.data.taskId) {
+        document.documentElement.classList.add("chat-only-overlay");
+        document.body.classList.add("chat-only-overlay");
+        openPendingChatWhenReady(e.data.taskId);
+      } else if (e.data && e.data.type === "EXIT_CHAT_ONLY_OVERLAY") {
+        document.documentElement.classList.remove("chat-only-overlay");
+        document.body.classList.remove("chat-only-overlay");
+      } else if (e.data && e.data.type === "OPEN_TASK_CHAT" && e.data.taskId) {
+        document.documentElement.classList.remove("chat-only-overlay");
+        document.body.classList.remove("chat-only-overlay");
         openPendingChatWhenReady(e.data.taskId);
       } else if (e.data && e.data.type === "CHAT_META_PUSH" && e.data.meta) {
         chatRoomsMeta = e.data.meta;
@@ -8044,6 +8075,8 @@
         renderChatSidebarList();
         if (activeChatTaskId) renderChatMessages(false);
       } else if (e.data && (e.data.type === "TAB_ACTIVATED" || e.data === "tab-activated")) {
+        document.documentElement.classList.remove("chat-only-overlay");
+        document.body.classList.remove("chat-only-overlay");
         pullUserChatStateFromServer();
         renderTasks();
         updateChatHubBubble();
