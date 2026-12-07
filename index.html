@@ -6061,28 +6061,114 @@
         return tasks;
       }
 
-      const GCHAT_PINNED_ROOMS_KEY = "dms_gchat_pinned_rooms_v1";
+      const GCHAT_PINNED_ROOMS_KEY = "dms_gchat_pinned_rooms_v2";
+      const GCHAT_PINNED_ROOMS_LEGACY_KEY = "dms_gchat_pinned_rooms_v1";
+      let gLastPinnedSyncedKey = "";
+      let gPinnedSyncInFlight = false;
 
-      function getPinnedChatRoomsMap() {
+      function getPinnedMemberKey() {
+        const me = getCurrentMember();
+        const raw = (me && (me.code || me.name)) || "";
+        return String(raw).trim().toLowerCase();
+      }
+
+      function readAllPinnedCache() {
         try {
           const parsed = JSON.parse(localStorage.getItem(GCHAT_PINNED_ROOMS_KEY) || "{}");
-          return (parsed && typeof parsed === "object") ? parsed : {};
+          return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
         } catch (_) {
           return {};
         }
       }
 
-      function togglePinChatRoom(taskId) {
+      function writePinnedCacheForMember(memberKey, mapObj) {
+        if (!memberKey) return;
+        const all = readAllPinnedCache();
+        all[memberKey] = (mapObj && typeof mapObj === "object") ? mapObj : {};
+        try { localStorage.setItem(GCHAT_PINNED_ROOMS_KEY, JSON.stringify(all)); } catch (_) {}
+      }
+
+      function getPinnedChatRoomsMap() {
+        const memberKey = getPinnedMemberKey();
+        if (!memberKey) return {};
+        const all = readAllPinnedCache();
+        if (all[memberKey] && typeof all[memberKey] === "object") {
+          return all[memberKey];
+        }
+        // Migrate legacy v1 local pins once if present
+        try {
+          const legacy = JSON.parse(localStorage.getItem(GCHAT_PINNED_ROOMS_LEGACY_KEY) || "{}");
+          if (legacy && typeof legacy === "object" && Object.keys(legacy).length > 0) {
+            writePinnedCacheForMember(memberKey, legacy);
+            localStorage.removeItem(GCHAT_PINNED_ROOMS_LEGACY_KEY);
+            return legacy;
+          }
+        } catch (_) {}
+        return {};
+      }
+
+      async function syncPinnedChatRoomsFromServer(force = false) {
+        const memberKey = getPinnedMemberKey();
+        if (!memberKey) return;
+        if (!force && gLastPinnedSyncedKey === memberKey) return;
+        if (gPinnedSyncInFlight) return;
+        gPinnedSyncInFlight = true;
+        try {
+          const r = await fetch(`/api/r2-task-chat?action=get_pinned_rooms&memberKey=${encodeURIComponent(memberKey)}&t=${Date.now()}`, { cache: "no-cache" });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.status === "success" && d.pinned && typeof d.pinned === "object") {
+              writePinnedCacheForMember(memberKey, d.pinned);
+              gLastPinnedSyncedKey = memberKey;
+              if (document.getElementById("gChatHubPopover")?.classList.contains("show")) {
+                renderGlobalChatHubList();
+              }
+            }
+          }
+        } catch (_) {
+        } finally {
+          gPinnedSyncInFlight = false;
+        }
+      }
+
+      async function togglePinChatRoom(taskId) {
         const key = String(taskId || "");
         if (!key) return;
-        const map = getPinnedChatRoomsMap();
+        const memberKey = getPinnedMemberKey();
+        if (!memberKey) {
+          alert("Vui lòng chọn nhân viên ở tab Note Issue trước khi ghim cuộc trò chuyện!");
+          return;
+        }
+        // Optimistic UI update
+        const map = Object.assign({}, getPinnedChatRoomsMap());
         if (map[key]) {
           delete map[key];
         } else {
           map[key] = Date.now();
         }
-        try { localStorage.setItem(GCHAT_PINNED_ROOMS_KEY, JSON.stringify(map)); } catch (_) {}
+        writePinnedCacheForMember(memberKey, map);
         renderGlobalChatHubList();
+
+        // Persist to Cloud R2 per employee
+        try {
+          const r = await fetch(`/api/r2-task-chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "toggle_pin_room",
+              taskId: key,
+              memberKey
+            })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.status === "success" && d.pinned && typeof d.pinned === "object") {
+              writePinnedCacheForMember(memberKey, d.pinned);
+              gLastPinnedSyncedKey = memberKey;
+              renderGlobalChatHubList();
+            }
+          }
+        } catch (_) {}
       }
 
       function getGlobalActiveChatConversations() {
@@ -6595,7 +6681,10 @@
             renderGlobalChatHubList();
             positionGlobalChatHubPopover();
             setTimeout(() => searchInp?.focus(), 60);
-            await ensureTasksCachedForHub();
+            await Promise.all([
+              ensureTasksCachedForHub(),
+              syncPinnedChatRoomsFromServer(true)
+            ]);
             renderGlobalChatHubList();
             positionGlobalChatHubPopover();
           }
@@ -6648,6 +6737,7 @@
         });
 
         updateGlobalChatBubble(gLatestChatMeta);
+        syncPinnedChatRoomsFromServer(false);
       }
 
       function bindIframeActivity() {

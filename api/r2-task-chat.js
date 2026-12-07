@@ -6,6 +6,7 @@ const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY_DYLAN || process.e
 const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME_DYLAN || process.env.R2_BUCKET_NAME || "dylan";
 
 const META_KEY = "task_chats/_meta.json";
+const PINNED_ROOMS_KEY = "task_chats/_pinned_rooms.json";
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB per file
 const CACHE_TTL_MS = 25000; // 25s Worker isolate RAM cache to save >95% R2 Class B reads
 const MAX_CACHED_ROOMS = 40;
@@ -16,10 +17,16 @@ function getMemCache() {
       meta: null,
       metaTs: 0,
       metaTag: "",
+      pinnedRooms: null,
+      pinnedRoomsTs: 0,
       rooms: new Map() // taskId -> { data, ts }
     };
   }
   return globalThis.__DMS_TASK_CHAT_CACHE__;
+}
+
+function normalizeMemberPinKey(raw) {
+  return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9._\-\u00C0-\u024F\u1E00-\u1EFF ]+/g, "").slice(0, 80);
 }
 
 function computeMetaTag(metaObj) {
@@ -247,6 +254,26 @@ async function saveMetaThroughCache(env, nextMeta) {
   await r2PutJson(env, META_KEY, nextMeta);
 }
 
+async function getCachedPinnedRooms(env) {
+  const cache = getMemCache();
+  const now = Date.now();
+  if (cache.pinnedRooms && (now - cache.pinnedRoomsTs < CACHE_TTL_MS)) {
+    return cache.pinnedRooms;
+  }
+  const { data } = await r2GetJson(env, PINNED_ROOMS_KEY, {});
+  const safeMap = (data && typeof data === "object" && !Array.isArray(data)) ? data : {};
+  cache.pinnedRooms = safeMap;
+  cache.pinnedRoomsTs = now;
+  return safeMap;
+}
+
+async function savePinnedRoomsThroughCache(env, nextMap) {
+  const cache = getMemCache();
+  cache.pinnedRooms = nextMap;
+  cache.pinnedRoomsTs = Date.now();
+  await r2PutJson(env, PINNED_ROOMS_KEY, nextMap);
+}
+
 async function getCachedRoom(env, taskId) {
   const cache = getMemCache();
   const now = Date.now();
@@ -405,6 +432,17 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ status: "success", version: etag, meta: meta || {} });
     }
 
+    // ── 2B. GET PINNED CHAT ROOMS BY EMPLOYEE ────────────────────────────────
+    if (req.method === "GET" && action === "get_pinned_rooms") {
+      const memberKey = normalizeMemberPinKey(query.memberKey || query.memberCode || query.memberName);
+      if (!memberKey) {
+        return res.status(200).json({ status: "success", memberKey: "", pinned: {} });
+      }
+      const allPinned = await getCachedPinnedRooms(env);
+      const userPinned = (allPinned[memberKey] && typeof allPinned[memberKey] === "object") ? allPinned[memberKey] : {};
+      return res.status(200).json({ status: "success", memberKey, pinned: userPinned });
+    }
+
     // ── 3. GET MESSAGES FOR A SPECIFIC TASK ROOM ─────────────────────────────
     if (req.method === "GET" && action === "messages") {
       const taskId = sanitizeTaskId(query.taskId);
@@ -493,6 +531,33 @@ module.exports = async function handler(req, res) {
 
       if (!taskId) {
         return res.status(400).json({ status: "error", message: "Thiếu taskId" });
+      }
+
+      if (bodyAction === "toggle_pin_room") {
+        const memberKey = normalizeMemberPinKey(payload.memberKey || payload.memberCode || payload.memberName);
+        if (!memberKey) {
+          return res.status(400).json({ status: "error", message: "Thiếu thông tin nhân viên để lưu ghim" });
+        }
+        const allPinned = await getCachedPinnedRooms(env);
+        const nextAll = Object.assign({}, allPinned || {});
+        const userMap = Object.assign({}, (nextAll[memberKey] && typeof nextAll[memberKey] === "object") ? nextAll[memberKey] : {});
+        let isPinned = false;
+        if (userMap[taskId]) {
+          delete userMap[taskId];
+          isPinned = false;
+        } else {
+          userMap[taskId] = Date.now();
+          isPinned = true;
+        }
+        nextAll[memberKey] = userMap;
+        await savePinnedRoomsThroughCache(env, nextAll);
+        return res.status(200).json({
+          status: "success",
+          memberKey,
+          taskId,
+          isPinned,
+          pinned: userMap
+        });
       }
 
       const room = await getCachedRoom(env, taskId);
