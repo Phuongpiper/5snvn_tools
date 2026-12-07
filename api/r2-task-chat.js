@@ -502,6 +502,7 @@ module.exports = async function handler(req, res) {
         const senderName = String(payload.senderName || "").trim();
         const senderCode = String(payload.senderCode || "").trim().toUpperCase();
         const text = String(payload.text || "").trim();
+        const clientMsgId = String(payload.clientMsgId || "").trim().slice(0, 80);
         const attachments = Array.isArray(payload.attachments) ? payload.attachments.slice(0, 20) : [];
         const tableData = (payload.tableData && Array.isArray(payload.tableData.rows) && payload.tableData.rows.length > 0)
           ? {
@@ -519,28 +520,72 @@ module.exports = async function handler(req, res) {
         }
 
         const nowTs = Date.now();
+        const cleanAttachments = attachments.map(a => ({
+          id: String(a.id || `f_${nowTs}`),
+          key: String(a.key || ""),
+          name: sanitizeFileName(a.name || "file"),
+          mimeType: String(a.mimeType || "application/octet-stream"),
+          size: Number(a.size) || 0,
+          isImage: Boolean(a.isImage)
+        })).filter(a => a.key.startsWith("task_chat_files/"));
+
+        const cleanReplyTo = payload.replyTo && payload.replyTo.id ? {
+          id: String(payload.replyTo.id),
+          senderName: String(payload.replyTo.senderName || ""),
+          preview: String(payload.replyTo.preview || "").slice(0, 140)
+        } : null;
+
+        // Server-side idempotency & duplicate guard (exact clientMsgId or identical payload within 5s)
+        const attSig = cleanAttachments.map(a => a.key).join("|");
+        const replyId = cleanReplyTo ? cleanReplyTo.id : "";
+        const tableTsv = tableData ? tableData.tsv : "";
+        const recentSlice = room.messages.slice(-10);
+        let dupMsg = null;
+        for (let i = recentSlice.length - 1; i >= 0; i--) {
+          const m = recentSlice[i];
+          if (!m || m.deleted) continue;
+          if (clientMsgId && m.clientMsgId && m.clientMsgId === clientMsgId) {
+            dupMsg = m;
+            break;
+          }
+          const mAttSig = Array.isArray(m.attachments) ? m.attachments.map(a => a.key || "").join("|") : "";
+          const mReplyId = m.replyTo && m.replyTo.id ? String(m.replyTo.id) : "";
+          const mTableTsv = m.tableData && m.tableData.tsv ? String(m.tableData.tsv) : "";
+          const deltaMs = Math.abs(nowTs - Number(m.createdAt || 0));
+          if (
+            deltaMs <= 5000 &&
+            String(m.senderName || "") === senderName &&
+            String(m.text || "") === text &&
+            mReplyId === replyId &&
+            mAttSig === attSig &&
+            mTableTsv === tableTsv
+          ) {
+            dupMsg = m;
+            break;
+          }
+        }
+        if (dupMsg) {
+          return res.status(200).json({
+            status: "success",
+            deduplicated: true,
+            message: dupMsg,
+            roomSummary: computeRoomMetaSummary(room),
+            updatedAt: room.updatedAt || dupMsg.createdAt || nowTs
+          });
+        }
+
         const rand = Math.random().toString(36).slice(2, 7);
         const newMsg = {
           id: `m_${nowTs}_${rand}`,
+          clientMsgId: clientMsgId || undefined,
           taskId,
           senderName,
           senderCode,
           text,
           tableData,
-          attachments: attachments.map(a => ({
-            id: String(a.id || `f_${nowTs}`),
-            key: String(a.key || ""),
-            name: sanitizeFileName(a.name || "file"),
-            mimeType: String(a.mimeType || "application/octet-stream"),
-            size: Number(a.size) || 0,
-            isImage: Boolean(a.isImage)
-          })).filter(a => a.key.startsWith("task_chat_files/")),
+          attachments: cleanAttachments,
           mentions: Array.isArray(payload.mentions) ? payload.mentions.map(x => String(x).trim()).filter(Boolean) : [],
-          replyTo: payload.replyTo && payload.replyTo.id ? {
-            id: String(payload.replyTo.id),
-            senderName: String(payload.replyTo.senderName || ""),
-            preview: String(payload.replyTo.preview || "").slice(0, 140)
-          } : null,
+          replyTo: cleanReplyTo,
           reactions: {},
           pinned: false,
           pinnedBy: "",

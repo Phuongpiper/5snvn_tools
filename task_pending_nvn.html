@@ -6725,6 +6725,11 @@
 
     function onChatInputKeydown(ev) {
       if (ev.key === "Enter" && !ev.shiftKey) {
+        if (ev.isComposing || ev.keyCode === 229) return;
+        if (ev.repeat || isSendingChatMessage) {
+          ev.preventDefault();
+          return;
+        }
         const pop = document.getElementById("tchatMentionPopup");
         if (pop && pop.classList.contains("show")) {
           const first = pop.querySelector(".tchat-mention-item");
@@ -6898,8 +6903,10 @@
       return d.attachment;
     }
 
+    let isSendingChatMessage = false;
+
     async function submitChatMessage() {
-      if (!activeChatTaskId) return;
+      if (!activeChatTaskId || isSendingChatMessage) return;
       const me = getCurrentChatMember();
       if (!me || !me.name) {
         toast("Chưa xác định nhân viên của máy — vui lòng chọn nhân viên ở tab Note Issue trước!", "w");
@@ -6916,6 +6923,7 @@
           toast("Nội dung sửa không được để trống!", "w");
           return;
         }
+        isSendingChatMessage = true;
         btn.disabled = true;
         try {
           const r = await fetch(getChatEndpoint(), {
@@ -6942,19 +6950,21 @@
         } catch (err) {
           toast("Lỗi kết nối: " + err.message, "e");
         } finally {
+          isSendingChatMessage = false;
           btn.disabled = false;
         }
         return;
       }
 
-      if (activeCompressions.size > 0) {
-        await Promise.allSettled(Array.from(activeCompressions));
-      }
-      if (!text && stagedFiles.length === 0 && !stagedTableData) return;
-
+      isSendingChatMessage = true;
       btn.disabled = true;
       const origHtml = btn.innerHTML;
       try {
+        if (activeCompressions.size > 0) {
+          await Promise.allSettled(Array.from(activeCompressions));
+        }
+        if (!text && stagedFiles.length === 0 && !stagedTableData) return;
+
         const uploadedAttachments = [];
         if (stagedFiles.length > 0) {
           for (let i = 0; i < stagedFiles.length; i++) {
@@ -6965,9 +6975,11 @@
         }
 
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi...`;
+        const clientMsgId = `cm_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const payload = {
           action: "send_message",
           taskId: activeChatTaskId,
+          clientMsgId,
           senderName: me.name,
           senderCode: me.code || "",
           text,
@@ -6995,7 +7007,9 @@
         clearAllStagedAttachments();
 
         if (d.message) {
-          activeChatMessages.push(d.message);
+          if (!activeChatMessages.some(m => m.id === d.message.id)) {
+            activeChatMessages.push(d.message);
+          }
           activeChatUpdatedAt = Number(d.updatedAt || Date.now());
           renderChatMessages(true);
         }
@@ -7008,6 +7022,7 @@
       } catch (err) {
         toast("Lỗi gửi tin nhắn: " + err.message, "e");
       } finally {
+        isSendingChatMessage = false;
         btn.disabled = false;
         btn.innerHTML = origHtml;
         document.getElementById("tchatInput")?.focus();
