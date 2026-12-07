@@ -1214,7 +1214,7 @@
       align-items: center;
       justify-content: center;
       font-size: 19px;
-      transition: transform 0.2s ease, bottom 0.22s ease, right 0.25s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.2s ease, left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.22s ease, right 0.25s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
     .g-chat-fab.custom-pos {
@@ -6072,17 +6072,195 @@
       }
 
       const GCHAT_FAB_POS_KEY = "dms_gchat_fab_pos_v1";
+      let gChatSavedSnap = null; // { edge: "left"|"right"|"top"|"bottom", left, top }
 
-      function clampFabCoords(left, top, fab) {
+      function getFabSnapBounds(fab) {
         const w = (fab && fab.offsetWidth) || 48;
         const h = (fab && fab.offsetHeight) || 48;
-        const pad = 8;
-        const maxLeft = Math.max(pad, window.innerWidth - w - pad);
-        const maxTop = Math.max(pad, window.innerHeight - h - pad);
-        return {
-          left: Math.min(Math.max(pad, Math.round(left)), maxLeft),
-          top: Math.min(Math.max(pad, Math.round(top)), maxTop)
+        const mainEl = document.getElementById("mainContent");
+        const mRect = mainEl ? mainEl.getBoundingClientRect() : {
+          left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight
         };
+        const padLeft = 10;
+        const padRight = 18; // chừa thanh cuộn bên phải iframe
+        const padTop = 8;
+        const padBottom = 10;
+        const minLeft = Math.max(8, Math.round(mRect.left + padLeft));
+        const maxLeft = Math.max(minLeft, Math.min(window.innerWidth - w - 8, Math.round(mRect.right - w - padRight)));
+        const minTop = Math.max(8, Math.round(mRect.top + padTop));
+        const maxTop = Math.max(minTop, Math.min(window.innerHeight - h - 8, Math.round(mRect.bottom - h - padBottom)));
+        return { w, h, minLeft, maxLeft, minTop, maxTop };
+      }
+
+      function clampFabCoords(left, top, fab) {
+        const b = getFabSnapBounds(fab);
+        return {
+          left: Math.min(Math.max(b.minLeft, Math.round(left)), b.maxLeft),
+          top: Math.min(Math.max(b.minTop, Math.round(top)), b.maxTop)
+        };
+      }
+
+      function collectFabObstacleRects() {
+        const rects = [];
+        const addRect = (r, ox = 0, oy = 0, pad = 6) => {
+          if (!r || r.width < 8 || r.height < 8) return;
+          const left = r.left + ox - pad;
+          const top = r.top + oy - pad;
+          const right = r.right + ox + pad;
+          const bottom = r.bottom + oy + pad;
+          if (right <= 0 || bottom <= 0 || left >= window.innerWidth || top >= window.innerHeight) return;
+          rects.push({ left, top, right, bottom });
+        };
+
+        // 1. Topbar title & action buttons in parent shell
+        ["#workspaceTitle", ".workspace-right"].forEach(sel => {
+          const el = document.querySelector(sel);
+          if (!el) return;
+          const cs = getComputedStyle(el);
+          if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return;
+          addRect(el.getBoundingClientRect(), 0, 0, 8);
+        });
+
+        // 2. Visible buttons & floating controls inside active iframe
+        try {
+          const activeFrame = document.querySelector(".tab-frame.active");
+          if (activeFrame && activeFrame.contentDocument) {
+            const fRect = activeFrame.getBoundingClientRect();
+            const doc = activeFrame.contentDocument;
+            const win = activeFrame.contentWindow;
+            const els = doc.querySelectorAll(".due-alert-trigger, button, a.btn, [role='button']");
+            for (let i = 0; i < els.length; i++) {
+              const el = els[i];
+              const r = el.getBoundingClientRect();
+              if (r.width < 12 || r.height < 12) continue;
+              // Only consider elements currently visible inside iframe viewport
+              if (r.bottom < 0 || r.top > fRect.height || r.right < 0 || r.left > fRect.width) continue;
+              const cs = win.getComputedStyle(el);
+              if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) continue;
+              const extraPad = el.classList.contains("due-alert-trigger") ? 10 : 6;
+              addRect(r, fRect.left, fRect.top, extraPad);
+            }
+          }
+        } catch (_) {}
+
+        return rects;
+      }
+
+      function rectsOverlap(left, top, w, h, obs) {
+        return !(left + w <= obs.left || left >= obs.right || top + h <= obs.top || top >= obs.bottom);
+      }
+
+      function hasAnyCollision(left, top, w, h, obstacles) {
+        for (let i = 0; i < obstacles.length; i++) {
+          if (rectsOverlap(left, top, w, h, obstacles[i])) return true;
+        }
+        return false;
+      }
+
+      function snapFabToEdgeAvoidingObstacles(rawLeft, rawTop, fab, preferredEdge = null) {
+        const b = getFabSnapBounds(fab);
+        const clampedLeft = Math.min(Math.max(b.minLeft, Math.round(rawLeft)), b.maxLeft);
+        const clampedTop = Math.min(Math.max(b.minTop, Math.round(rawTop)), b.maxTop);
+        const obstacles = collectFabObstacleRects();
+
+        const edgeDists = [
+          { edge: "left", dist: Math.abs(clampedLeft - b.minLeft) },
+          { edge: "right", dist: Math.abs(b.maxLeft - clampedLeft) },
+          { edge: "top", dist: Math.abs(clampedTop - b.minTop) },
+          { edge: "bottom", dist: Math.abs(b.maxTop - clampedTop) }
+        ].sort((a, c) => a.dist - c.dist);
+
+        const orderedEdges = preferredEdge
+          ? [preferredEdge, ...edgeDists.map(x => x.edge).filter(e => e !== preferredEdge)]
+          : edgeDists.map(x => x.edge);
+
+        const findFreeOnEdge = (edge) => {
+          const isVerticalEdge = (edge === "left" || edge === "right");
+          const fixedCoord = edge === "left" ? b.minLeft
+            : edge === "right" ? b.maxLeft
+            : edge === "top" ? b.minTop
+            : b.maxTop;
+          const baseVar = isVerticalEdge ? clampedTop : clampedLeft;
+          const minVar = isVerticalEdge ? b.minTop : b.minLeft;
+          const maxVar = isVerticalEdge ? b.maxTop : b.maxLeft;
+
+          const testPos = (v) => {
+            const cv = Math.min(Math.max(minVar, Math.round(v)), maxVar);
+            const x = isVerticalEdge ? fixedCoord : cv;
+            const y = isVerticalEdge ? cv : fixedCoord;
+            return { edge, left: x, top: y, dist: Math.abs(cv - baseVar) };
+          };
+
+          const initial = testPos(baseVar);
+          if (!hasAnyCollision(initial.left, initial.top, b.w, b.h, obstacles)) {
+            return initial;
+          }
+
+          // Collect candidate slots right outside obstacles + regular grid along the edge
+          const candidates = new Set();
+          obstacles.forEach(o => {
+            if (isVerticalEdge) {
+              candidates.add(o.top - b.h - 2);
+              candidates.add(o.bottom + 2);
+            } else {
+              candidates.add(o.left - b.w - 2);
+              candidates.add(o.right + 2);
+            }
+          });
+          for (let step = 16; step <= (maxVar - minVar); step += 16) {
+            if (baseVar - step >= minVar) candidates.add(baseVar - step);
+            if (baseVar + step <= maxVar) candidates.add(baseVar + step);
+          }
+
+          let best = null;
+          candidates.forEach(v => {
+            const p = testPos(v);
+            if (!hasAnyCollision(p.left, p.top, b.w, b.h, obstacles)) {
+              if (!best || p.dist < best.dist) best = p;
+            }
+          });
+          return best;
+        };
+
+        for (const edge of orderedEdges) {
+          const hit = findFreeOnEdge(edge);
+          if (hit) return hit;
+        }
+
+        // Fallback to nearest edge clamped
+        const fallbackEdge = orderedEdges[0];
+        return {
+          edge: fallbackEdge,
+          left: fallbackEdge === "left" ? b.minLeft : (fallbackEdge === "right" ? b.maxLeft : clampedLeft),
+          top: fallbackEdge === "top" ? b.minTop : (fallbackEdge === "bottom" ? b.maxTop : clampedTop)
+        };
+      }
+
+      function applySnappedFabPosition(fab, pos, save = false) {
+        if (!fab || !pos) return;
+        gChatSavedSnap = { edge: pos.edge, left: pos.left, top: pos.top };
+        fab.classList.add("custom-pos");
+        fab.style.left = pos.left + "px";
+        fab.style.top = pos.top + "px";
+        if (save) {
+          try { localStorage.setItem(GCHAT_FAB_POS_KEY, JSON.stringify(gChatSavedSnap)); } catch (_) {}
+        }
+      }
+
+      function refreshSnappedFabPosition() {
+        const fab = document.getElementById("gChatFab");
+        if (!fab || !fab.classList.contains("custom-pos") || fab.classList.contains("is-dragging")) return;
+        const rect = fab.getBoundingClientRect();
+        const prefEdge = gChatSavedSnap?.edge || null;
+        const snapped = snapFabToEdgeAvoidingObstacles(
+          gChatSavedSnap ? gChatSavedSnap.left : rect.left,
+          gChatSavedSnap ? gChatSavedSnap.top : rect.top,
+          fab,
+          prefEdge
+        );
+        applySnappedFabPosition(fab, snapped, false);
+        const pop = document.getElementById("gChatHubPopover");
+        if (pop && pop.classList.contains("show")) positionGlobalChatHubPopover();
       }
 
       function applySavedFabPosition(fab) {
@@ -6092,10 +6270,8 @@
           if (!raw) return;
           const pos = JSON.parse(raw);
           if (typeof pos?.left === "number" && typeof pos?.top === "number") {
-            const clamped = clampFabCoords(pos.left, pos.top, fab);
-            fab.classList.add("custom-pos");
-            fab.style.left = clamped.left + "px";
-            fab.style.top = clamped.top + "px";
+            const snapped = snapFabToEdgeAvoidingObstacles(pos.left, pos.top, fab, pos.edge || null);
+            applySnappedFabPosition(fab, snapped, false);
           }
         } catch (_) {}
       }
@@ -6186,25 +6362,26 @@
             suppressNextClick = true;
             setTimeout(() => { suppressNextClick = false; }, 120);
             const rect = fab.getBoundingClientRect();
-            const clamped = clampFabCoords(rect.left, rect.top, fab);
-            fab.style.left = clamped.left + "px";
-            fab.style.top = clamped.top + "px";
-            try {
-              localStorage.setItem(GCHAT_FAB_POS_KEY, JSON.stringify(clamped));
-            } catch (_) {}
+            const snapped = snapFabToEdgeAvoidingObstacles(rect.left, rect.top, fab);
+            applySnappedFabPosition(fab, snapped, true);
           }
         };
 
         fab?.addEventListener("pointerup", endDrag);
         fab?.addEventListener("pointercancel", endDrag);
 
-        window.addEventListener("resize", () => {
-          if (!fab || !fab.classList.contains("custom-pos")) return;
-          const rect = fab.getBoundingClientRect();
-          const clamped = clampFabCoords(rect.left, rect.top, fab);
-          fab.style.left = clamped.left + "px";
-          fab.style.top = clamped.top + "px";
-          if (pop && pop.classList.contains("show")) positionGlobalChatHubPopover();
+        window.addEventListener("resize", refreshSnappedFabPosition);
+
+        // Auto re-snap when sidebar collapses/expands or active tab changes
+        const mainEl = document.getElementById("mainContent");
+        if (mainEl && typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(() => refreshSnappedFabPosition()).observe(mainEl);
+        }
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => setTimeout(refreshSnappedFabPosition, 160));
+        });
+        document.querySelectorAll(".tab-frame").forEach(frame => {
+          frame.addEventListener("load", () => setTimeout(refreshSnappedFabPosition, 200));
         });
 
         fab?.addEventListener("click", async (e) => {
