@@ -8033,6 +8033,7 @@
           }
           modal.classList.add("show");
 
+          let fetchedNotFound = false;
           try {
             const apiUrl = `${getHelpdeskApiEndpoint()}?ticket_id=${encodeURIComponent(ticketId)}&_t=${Date.now()}`;
             const resp = await fetch(apiUrl);
@@ -8048,18 +8049,28 @@
                   helpdeskTickets.unshift(data.ticket);
                 }
                 t = data.ticket;
+              } else {
+                fetchedNotFound = true;
               }
+            } else if (resp.status === 404) {
+              fetchedNotFound = true;
             }
           } catch (fetchErr) {
             console.warn("[openTicketDetailModal] Lỗi fetch ticket live:", fetchErr);
           }
 
-          if (!t) {
+          if (!t || (t.manual && fetchedNotFound)) {
+            const safeTid = escapeHTML(String(ticketId));
             const bodyEl2 = document.getElementById("modalTicketBody");
             if (bodyEl2) {
-              bodyEl2.innerHTML = `<div style="padding:32px 16px; text-align:center; color:#dc2626;">
+              bodyEl2.innerHTML = `<div style="padding:28px 16px; text-align:center; color:#dc2626;">
                 <i class="fa-solid fa-circle-exclamation" style="font-size:2rem; margin-bottom:12px; display:block;"></i>
-                <div style="font-size:14px; font-weight:700;">Không tìm thấy thông tin Ticket #${ticketId} trên Chatbox AI</div>
+                <div style="font-size:14px; font-weight:700; margin-bottom:6px;">Không tìm thấy thông tin Ticket #${safeTid} trên Chatbox AI</div>
+                <div style="font-size:12.5px; color:#64748b; margin-bottom:18px;">Ticket này có thể đã bị xoá trên hệ thống Helpdesk. Bạn có thể gỡ mã cũ để tạo lại như mới.</div>
+                <button type="button" id="btnResetMissingTicketRenote" onclick="resetMissingTicketAndRenote('${safeTid}')"
+                  style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:9px; border:none; background:linear-gradient(135deg,#4f46e5,#6366f1); color:#fff; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(79,70,229,0.28);">
+                  <i class="fa-solid fa-rotate-right"></i> Gỡ mã #${safeTid} &amp; Note lại như mới
+                </button>
               </div>`;
             }
             return;
@@ -8068,6 +8079,97 @@
 
         _renderTicketDetailModalBody(t);
         modal.classList.add("show");
+      };
+
+      window.resetMissingTicketAndRenote = async function (ticketId) {
+        const tidStr = String(ticketId || "").trim().replace(/^#+/, "");
+        if (!tidStr) return;
+
+        const btn = document.getElementById("btnResetMissingTicketRenote");
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang gỡ mã cũ...';
+        }
+
+        // 1. Xoá khỏi cache helpdeskTickets local
+        if (Array.isArray(helpdeskTickets)) {
+          helpdeskTickets = helpdeskTickets.filter(x => String(x?.id) !== tidStr);
+        }
+
+        // 2. Tìm & gỡ manualTicketId / matchedTicket trong tempNotes và r2Issues
+        let foundInTemp = false;
+        let foundInR2 = false;
+        let targetIssueId = null;
+
+        const matchesTicketId = (n) => {
+          if (!n) return false;
+          const m1 = String(n.manualTicketId || "").trim().replace(/^#+/, "");
+          const m2 = String(n.matchedTicket?.id || "").trim().replace(/^#+/, "");
+          return m1 === tidStr || m2 === tidStr;
+        };
+
+        if (Array.isArray(tempNotes)) {
+          tempNotes.forEach(n => {
+            if (matchesTicketId(n)) {
+              delete n.manualTicketId;
+              delete n.matchedTicket;
+              foundInTemp = true;
+              if (!targetIssueId) targetIssueId = n.id;
+            }
+          });
+        }
+
+        if (Array.isArray(r2Issues)) {
+          r2Issues.forEach(n => {
+            if (matchesTicketId(n)) {
+              delete n.manualTicketId;
+              delete n.matchedTicket;
+              foundInR2 = true;
+              if (!targetIssueId) targetIssueId = n.id;
+            }
+          });
+        }
+
+        // Nếu không match qua manualTicketId (chỉ match động), thử tìm bằng findDynamicMatchedTicketForIssue đã bị xoá
+        // 3. Lưu lại tempNotes & r2Issues lên R2
+        try {
+          if (foundInTemp) {
+            if (typeof saveTempNotesToLocal === "function") saveTempNotesToLocal();
+            const memberCode = (typeof currentSelectedMember !== "undefined" && currentSelectedMember?.code) || "";
+            if (memberCode && typeof saveMemberTempToR2 === "function") {
+              await saveMemberTempToR2(memberCode, tempNotes, true);
+            }
+          }
+          if (foundInR2) {
+            const endpoint = getIssuesApiEndpoint();
+            const curProj = getSelectedProject();
+            const cleaned = r2Issues.map(n => {
+              const clone = Object.assign({}, n);
+              delete clone.matchedTicket;
+              return clone;
+            });
+            await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "save_all", issues: cleaned, project: curProj })
+            });
+          }
+        } catch (err) {
+          console.warn("[resetMissingTicketAndRenote] Lỗi lưu R2:", err);
+        }
+
+        if (typeof invalidateVoipNoteStatusCache === "function") invalidateVoipNoteStatusCache();
+        if (typeof renderTempTable === "function") renderTempTable();
+        if (typeof renderStatsPage === "function") renderStatsPage();
+        if (typeof updateVoipKpiCardsAndBadges === "function") updateVoipKpiCardsAndBadges();
+        if (typeof renderVoipTable === "function") renderVoipTable();
+
+        closeTicketDetailModal();
+        showToast(`Đã gỡ mã Ticket #${tidStr}. Bạn có thể tạo lại Ticket mới ngay!`, "fa-circle-check", 5000);
+
+        if (targetIssueId && typeof window.openChatboxForUnnotedIssue === "function") {
+          setTimeout(() => window.openChatboxForUnnotedIssue(targetIssueId), 120);
+        }
       };
 
       window.closeTicketDetailModal = function () {
