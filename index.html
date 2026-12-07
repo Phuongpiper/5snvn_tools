@@ -5960,9 +5960,13 @@
         }
         const me = getCurrentMember();
         const readMap = getReadMap();
+        let tasks = [];
+        try { tasks = JSON.parse(localStorage.getItem("app_tasks_data") || "[]") || []; } catch (_) {}
+        const taskIdSet = tasks.length > 0 ? new Set(tasks.map(t => String(t.id))) : null;
         let totalUnread = 0;
         let unreadRooms = 0;
         Object.entries(meta || {}).forEach(([tid, info]) => {
+          if (taskIdSet && !taskIdSet.has(String(tid))) return; // Bỏ qua phòng chat của Task đã bị xoá
           const c = countRoomUnread(info, me, readMap[tid]);
           if (c > 0) {
             totalUnread += c;
@@ -6698,7 +6702,17 @@
           btn.addEventListener("click", () => setTimeout(refreshSnappedFabPosition, 160));
         });
         document.querySelectorAll(".tab-frame").forEach(frame => {
-          frame.addEventListener("load", () => setTimeout(refreshSnappedFabPosition, 200));
+          frame.addEventListener("load", () => {
+            setTimeout(refreshSnappedFabPosition, 200);
+            if (frame.id === "taskPendingFrame") {
+              try {
+                const localRead = getReadMap();
+                if (Object.keys(localRead).length > 0) {
+                  frame.contentWindow?.postMessage({ type: "CHAT_READ_STATE_PUSH", readMap: localRead }, "*");
+                }
+              } catch (_) {}
+            }
+          });
         });
 
         fab?.addEventListener("click", async (e) => {
@@ -6767,6 +6781,10 @@
         });
 
         updateGlobalChatBubble(gLatestChatMeta);
+        ensureTasksCachedForHub().then(() => {
+          updateSidebarUnreadIndicator(gLatestChatMeta);
+          updateGlobalChatBubble(gLatestChatMeta);
+        });
         syncPinnedChatRoomsFromServer(false);
       }
 

@@ -6013,6 +6013,44 @@
 
     const lastReadSyncSentMap = {}; // taskId -> last synced readAt
 
+    async function pullUserChatStateFromServer() {
+      const me = getCurrentChatMember();
+      const memberKey = ((me && (me.code || me.name)) || "").trim().toLowerCase();
+      if (!memberKey) return;
+      try {
+        const r = await fetch(`${getChatEndpoint()}?action=get_user_state&memberKey=${encodeURIComponent(memberKey)}&t=${Date.now()}`, { cache: "no-cache" });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (!d || d.status !== "success") return;
+
+        if (d.pinned && typeof d.pinned === "object") {
+          let allPinned = {};
+          try { allPinned = JSON.parse(localStorage.getItem("dms_gchat_pinned_rooms_v2") || "{}") || {}; } catch (_) {}
+          allPinned[memberKey] = d.pinned;
+          try { localStorage.setItem("dms_gchat_pinned_rooms_v2", JSON.stringify(allPinned)); } catch (_) {}
+        }
+
+        if (d.readMap && typeof d.readMap === "object") {
+          const localMap = getChatReadMap();
+          let changed = false;
+          Object.entries(d.readMap).forEach(([tid, ts]) => {
+            const numTs = Number(ts || 0);
+            if (numTs > Number(localMap[tid] || 0)) {
+              localMap[tid] = numTs;
+              lastReadSyncSentMap[String(tid)] = Math.max(Number(lastReadSyncSentMap[String(tid)] || 0), numTs);
+              changed = true;
+            }
+          });
+          if (changed) {
+            try { localStorage.setItem(getReadMapStorageKey(), JSON.stringify(localMap)); } catch (_) {}
+          }
+        }
+        renderTasks();
+        updateChatHubBubble();
+        renderChatSidebarList();
+      } catch (_) {}
+    }
+
     function syncReadStateToServer(taskId, readAt) {
       const me = getCurrentChatMember();
       const memberKey = ((me && (me.code || me.name)) || "").trim().toLowerCase();
@@ -8000,8 +8038,10 @@
           renderChatSidebarList();
         }
       } else if (e.data && (e.data.type === "TAB_ACTIVATED" || e.data === "tab-activated")) {
+        pullUserChatStateFromServer();
         renderTasks();
         updateChatHubBubble();
+        renderChatSidebarList();
         notifyParentChatOverlayState();
         if (activeChatTaskId) renderChatMessages(false);
       }
@@ -8010,8 +8050,10 @@
     // Sync employee selection changes across tabs
     window.addEventListener("storage", (e) => {
       if (e.key === "dms_current_member" || e.key === "app_user_name") {
+        pullUserChatStateFromServer();
         renderTasks();
         updateChatHubBubble();
+        renderChatSidebarList();
         if (activeChatTaskId) renderChatMessages(false);
       } else if (e.key === CHAT_META_LS_KEY && e.newValue) {
         try {
@@ -8032,6 +8074,7 @@
         if (pendingId) openPendingChatWhenReady(pendingId);
       } catch (_) {}
       updateChatHubBubble();
+      pullUserChatStateFromServer();
       if (window.self === window.top) {
         fetchChatMetaSummary(true);
         chatMetaPollTimer = setInterval(() => {
