@@ -1396,6 +1396,73 @@
       gap: 6px;
     }
 
+    .g-chat-hub-type-tabs {
+      display: flex;
+      align-items: stretch;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 10px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .g-chat-type-tab {
+      flex: 1;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .g-chat-type-tab:hover {
+      color: #334155;
+      background: #f8fafc;
+    }
+
+    .g-chat-type-tab.active {
+      color: #4f46e5;
+      border-bottom-color: #4f46e5;
+    }
+
+    .g-chat-type-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    .g-chat-type-tab.active .g-chat-type-count {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .g-chat-type-unread {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .g-chat-type-unread.show {
+      display: inline-block;
+    }
+
     .g-chat-hub-tab {
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.12);
@@ -3478,6 +3545,20 @@
         <button type="button" class="g-chat-hub-tab" id="btnGChatTabUnread">Chưa đọc</button>
         <input type="text" class="g-chat-hub-search" id="gChatHubSearchInput" placeholder="Tìm task, người gửi..." />
       </div>
+    </div>
+    <div class="g-chat-hub-type-tabs" id="gChatHubTypeTabs">
+      <button type="button" class="g-chat-type-tab active" id="btnGChatTypeRegular" data-type="regular">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Task thường</span>
+        <span class="g-chat-type-count" id="gChatCountRegular">0</span>
+        <span class="g-chat-type-unread" id="gChatUnreadRegular"></span>
+      </button>
+      <button type="button" class="g-chat-type-tab" id="btnGChatTypeFixed" data-type="fixed">
+        <i class="fa-solid fa-thumbtack"></i>
+        <span>Cố định</span>
+        <span class="g-chat-type-count" id="gChatCountFixed">0</span>
+        <span class="g-chat-type-unread" id="gChatUnreadFixed"></span>
+      </button>
     </div>
     <div class="g-chat-hub-list" id="gChatHubList"></div>
   </div>
@@ -5958,19 +6039,47 @@
         return list;
       }
 
+      let gChatHubType = "regular"; // "regular" | "fixed"
+
+      function isFixedChatTask(t) {
+        const s = String((t && t.status) || "").trim().toLowerCase();
+        return s === "cố định" || s === "fixed";
+      }
+
       function renderGlobalChatHubList() {
         const listEl = document.getElementById("gChatHubList");
         const pillEl = document.getElementById("gChatHubCountPill");
         const unreadBtn = document.getElementById("btnGChatTabUnread");
+        const cntRegEl = document.getElementById("gChatCountRegular");
+        const cntFixEl = document.getElementById("gChatCountFixed");
+        const unrRegEl = document.getElementById("gChatUnreadRegular");
+        const unrFixEl = document.getElementById("gChatUnreadFixed");
         if (!listEl) return;
 
         const allConvs = getGlobalActiveChatConversations();
+        const regularConvs = allConvs.filter(c => !isFixedChatTask(c.task));
+        const fixedConvs = allConvs.filter(c => isFixedChatTask(c.task));
+        const regularUnread = regularConvs.filter(c => c.unreadCount > 0).length;
+        const fixedUnread = fixedConvs.filter(c => c.unreadCount > 0).length;
+
         const unreadRooms = allConvs.filter(c => c.unreadCount > 0).length;
         if (pillEl) pillEl.textContent = String(allConvs.length);
         if (unreadBtn) unreadBtn.textContent = unreadRooms > 0 ? `Chưa đọc (${unreadRooms})` : "Chưa đọc";
 
+        if (cntRegEl) cntRegEl.textContent = String(regularConvs.length);
+        if (cntFixEl) cntFixEl.textContent = String(fixedConvs.length);
+        if (unrRegEl) {
+          unrRegEl.textContent = regularUnread > 0 ? String(regularUnread) : "";
+          unrRegEl.classList.toggle("show", regularUnread > 0);
+        }
+        if (unrFixEl) {
+          unrFixEl.textContent = fixedUnread > 0 ? String(fixedUnread) : "";
+          unrFixEl.classList.toggle("show", fixedUnread > 0);
+        }
+
         const q = (document.getElementById("gChatHubSearchInput")?.value || "").trim().toLowerCase();
-        const items = allConvs.filter(c => {
+        const pool = gChatHubType === "fixed" ? fixedConvs : regularConvs;
+        const items = pool.filter(c => {
           if (gChatHubFilter === "unread" && c.unreadCount <= 0) return false;
           if (!q) return true;
           const hay = [
@@ -5984,12 +6093,13 @@
         });
 
         if (!items.length) {
+          const typeLabel = gChatHubType === "fixed" ? "Task cố định" : "Task thường";
           listEl.innerHTML = `
             <div style="text-align:center; padding:34px 16px; color:#64748b; font-size:12.5px;">
               <i class="fa-regular fa-comment-dots" style="font-size:28px; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
               ${gChatHubFilter === "unread"
-                ? "Không có tin nhắn chưa đọc nào."
-                : (q ? "Không tìm thấy cuộc trò chuyện phù hợp." : "Chưa có Task nào có tin nhắn trao đổi.")}
+                ? `Không có tin nhắn chưa đọc nào ở mục ${typeLabel}.`
+                : (q ? `Không tìm thấy cuộc trò chuyện phù hợp ở mục ${typeLabel}.` : `Chưa có ${typeLabel} nào có tin nhắn trao đổi.`)}
             </div>
           `;
           return;
@@ -6402,6 +6512,21 @@
           gChatHubFilter = "unread";
           tabUnread.classList.add("active");
           tabAll?.classList.remove("active");
+          renderGlobalChatHubList();
+        });
+
+        const typeRegularBtn = document.getElementById("btnGChatTypeRegular");
+        const typeFixedBtn = document.getElementById("btnGChatTypeFixed");
+        typeRegularBtn?.addEventListener("click", () => {
+          gChatHubType = "regular";
+          typeRegularBtn.classList.add("active");
+          typeFixedBtn?.classList.remove("active");
+          renderGlobalChatHubList();
+        });
+        typeFixedBtn?.addEventListener("click", () => {
+          gChatHubType = "fixed";
+          typeFixedBtn.classList.add("active");
+          typeRegularBtn?.classList.remove("active");
           renderGlobalChatHubList();
         });
 
