@@ -4034,14 +4034,14 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 520px;
+      width: 820px;
       max-width: 100vw;
       background: #f8fafc;
       border-left: 1px solid #cbd5e1;
       box-shadow: -12px 0 36px rgba(15, 23, 42, 0.16);
       z-index: 9550;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       transform: translateX(104%);
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.22s ease;
     }
@@ -4051,7 +4051,305 @@
     }
 
     .tchat-drawer.wide {
+      width: 1120px;
+    }
+
+    .tchat-drawer.sb-collapsed {
+      width: 520px;
+    }
+
+    .tchat-drawer.wide.sb-collapsed {
       width: 880px;
+    }
+
+    .tchat-sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tchat-drawer.sb-collapsed .tchat-sidebar {
+      display: none;
+    }
+
+    .tchat-main-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #f8fafc;
+    }
+
+    .tchat-sb-hdr {
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tchat-sb-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tchat-sb-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tchat-sb-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #4f46e5;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .tchat-sb-search {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .tchat-sb-search:focus {
+      border-color: #6366f1;
+      background: #ffffff;
+    }
+
+    .tchat-sb-tabs {
+      display: flex;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+      padding: 0 8px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tchat-sb-tab {
+      flex: 1;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: #64748b;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .tchat-sb-tab:hover {
+      color: #334155;
+      background: #f8fafc;
+    }
+
+    .tchat-sb-tab.active {
+      color: #4f46e5;
+      border-bottom-color: #4f46e5;
+    }
+
+    .tchat-sb-tab-cnt {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tchat-sb-tab.active .tchat-sb-tab-cnt {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .tchat-sb-tab-unr {
+      display: none;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .tchat-sb-tab-unr.show {
+      display: inline-block;
+    }
+
+    .tchat-sb-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #f8fafc;
+    }
+
+    .tchat-sb-item {
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+
+    .tchat-sb-item:hover {
+      border-color: #a5b4fc;
+      background: #f8faff;
+    }
+
+    .tchat-sb-item.pinned {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .tchat-sb-item.unread {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+    }
+
+    .tchat-sb-item.active {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgba(79, 70, 229, 0.12);
+    }
+
+    .tchat-sb-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tchat-sb-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tchat-sb-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .tchat-sb-time {
+      font-size: 10px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .tchat-sb-pin-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      opacity: 0.4;
+      transition: all 0.14s ease;
+    }
+
+    .tchat-sb-item:hover .tchat-sb-pin-btn,
+    .tchat-sb-pin-btn.pinned {
+      opacity: 1;
+    }
+
+    .tchat-sb-pin-btn.pinned {
+      color: #d97706;
+      background: #fef3c7;
+    }
+
+    .tchat-sb-issue {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tchat-sb-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tchat-sb-preview {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tchat-sb-unread-pill {
+      font-size: 10px;
+      font-weight: 800;
+      background: #ef4444;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .tchat-sb-msg-cnt {
+      font-size: 10px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      .tchat-drawer { width: 100vw; }
+      .tchat-sidebar { width: 240px; }
     }
 
     .tchat-drawer.drag-over::after {
@@ -5447,6 +5745,37 @@
   <!-- Chat Overlay & Drawer -->
   <div class="tchat-overlay" id="taskChatOverlay" onclick="closeTaskChat()"></div>
   <aside class="tchat-drawer" id="taskChatDrawer" aria-label="Phòng chat Task">
+    <!-- Left Conversation Switcher Sidebar -->
+    <div class="tchat-sidebar" id="tchatSidebar">
+      <div class="tchat-sb-hdr">
+        <div class="tchat-sb-title-row">
+          <div class="tchat-sb-title">
+            <i class="fa-solid fa-comments" style="color:#4f46e5;"></i>
+            <span>Cuộc trò chuyện</span>
+            <span class="tchat-sb-count" id="tchatSbTotalCount">0</span>
+          </div>
+        </div>
+        <input type="text" class="tchat-sb-search" id="tchatSbSearchInput" placeholder="Tìm nhanh task, người gửi..." oninput="renderChatSidebarList()" />
+      </div>
+      <div class="tchat-sb-tabs">
+        <button type="button" class="tchat-sb-tab active" id="btnTchatSbRegular" onclick="switchChatSidebarType('regular')">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Task thường</span>
+          <span class="tchat-sb-tab-cnt" id="tchatSbCntRegular">0</span>
+          <span class="tchat-sb-tab-unr" id="tchatSbUnrRegular"></span>
+        </button>
+        <button type="button" class="tchat-sb-tab" id="btnTchatSbFixed" onclick="switchChatSidebarType('fixed')">
+          <i class="fa-solid fa-thumbtack"></i>
+          <span>Cố định</span>
+          <span class="tchat-sb-tab-cnt" id="tchatSbCntFixed">0</span>
+          <span class="tchat-sb-tab-unr" id="tchatSbUnrFixed"></span>
+        </button>
+      </div>
+      <div class="tchat-sb-list" id="tchatSidebarList"></div>
+    </div>
+
+    <!-- Right Active Chat Room Pane -->
+    <div class="tchat-main-pane">
     <div class="tchat-header">
       <div class="tchat-hdr-top">
         <div class="tchat-hdr-title-wrap">
@@ -5454,6 +5783,9 @@
           <div class="tchat-hdr-issue" id="tchatHdrIssue" onclick="this.classList.toggle('expanded')" title="Bấm để xem đầy đủ nội dung Task"></div>
         </div>
         <div class="tchat-hdr-tools">
+          <button type="button" class="tchat-tool-btn active" id="btnChatSidebarToggle" onclick="toggleChatSidebar()" title="Ẩn / Hiện danh sách cuộc trò chuyện">
+            <i class="fa-solid fa-table-columns"></i>
+          </button>
           <button type="button" class="tchat-tool-btn" id="btnChatSearchToggle" onclick="toggleChatSearch()" title="Tìm kiếm tin nhắn trong phòng chat">
             <i class="fa-solid fa-magnifying-glass"></i>
           </button>
@@ -5551,6 +5883,7 @@
         <span>Mẹo: <b>Ctrl+V</b> để dán ảnh chụp màn hình hoặc bảng Excel · Kéo thả tệp vào khung chat</span>
         <span><b>Enter</b> gửi · <b>Shift+Enter</b> xuống dòng</span>
       </div>
+    </div>
     </div>
   </aside>
 
@@ -5721,6 +6054,7 @@
       syncReadStateToServer(taskId, nextReadAt);
       renderTasks();
       updateChatHubBubble();
+      renderChatSidebarList();
       notifyParentChatSync();
     }
 
@@ -5854,6 +6188,9 @@
       notifyParentChatOverlayState();
       document.getElementById("taskChatOverlay")?.classList.add("show");
       document.getElementById("taskChatDrawer")?.classList.add("show");
+      const isOpenedFixed = t && String(t.status || "").trim().toLowerCase() === "cố định";
+      switchChatSidebarType(isOpenedFixed ? "fixed" : "regular", true);
+      renderChatSidebarList();
       document.getElementById("tchatBody").innerHTML = `<div class="state-box"><div class="spinner"></div><div>Đang tải tin nhắn...</div></div>`;
 
       await fetchRoomMessages(activeChatTaskId, false);
@@ -5888,6 +6225,199 @@
       notifyParentChatOverlayState();
     }
     window.closeTaskChat = closeTaskChat;
+
+    let chatSidebarType = "regular"; // "regular" | "fixed"
+
+    function getChatPinnedRoomsLocalMap() {
+      const me = getCurrentChatMember();
+      const memberKey = ((me && (me.code || me.name)) || "").trim().toLowerCase();
+      if (!memberKey) return {};
+      try {
+        const all = JSON.parse(localStorage.getItem("dms_gchat_pinned_rooms_v2") || "{}") || {};
+        return (all[memberKey] && typeof all[memberKey] === "object") ? all[memberKey] : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function formatSidebarRelTime(ts) {
+      const n = Number(ts || 0);
+      if (!n) return "";
+      const diff = Date.now() - n;
+      if (diff < 60000) return "Vừa xong";
+      if (diff < 3600000) return Math.floor(diff / 60000) + " phút";
+      const d = new Date(n);
+      const now = new Date();
+      const pad = x => String(x).padStart(2, "0");
+      if (d.toDateString() === now.toDateString()) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    }
+
+    function toggleChatSidebar() {
+      const dr = document.getElementById("taskChatDrawer");
+      const btn = document.getElementById("btnChatSidebarToggle");
+      if (!dr) return;
+      dr.classList.toggle("sb-collapsed");
+      if (btn) btn.classList.toggle("active", !dr.classList.contains("sb-collapsed"));
+    }
+    window.toggleChatSidebar = toggleChatSidebar;
+
+    function switchChatSidebarType(type, silent = false) {
+      chatSidebarType = type === "fixed" ? "fixed" : "regular";
+      document.getElementById("btnTchatSbRegular")?.classList.toggle("active", chatSidebarType === "regular");
+      document.getElementById("btnTchatSbFixed")?.classList.toggle("active", chatSidebarType === "fixed");
+      if (!silent) renderChatSidebarList();
+    }
+    window.switchChatSidebarType = switchChatSidebarType;
+
+    async function togglePinChatSidebarRoom(taskId, ev) {
+      if (ev) ev.stopPropagation();
+      const me = getCurrentChatMember();
+      const memberKey = ((me && (me.code || me.name)) || "").trim().toLowerCase();
+      if (!memberKey) {
+        toast("Vui lòng chọn nhân viên ở tab Note Issue trước khi ghim!", "w");
+        return;
+      }
+      const tid = String(taskId || "");
+      let all = {};
+      try { all = JSON.parse(localStorage.getItem("dms_gchat_pinned_rooms_v2") || "{}") || {}; } catch (_) {}
+      const userMap = Object.assign({}, (all[memberKey] && typeof all[memberKey] === "object") ? all[memberKey] : {});
+      if (userMap[tid]) delete userMap[tid];
+      else userMap[tid] = Date.now();
+      all[memberKey] = userMap;
+      try { localStorage.setItem("dms_gchat_pinned_rooms_v2", JSON.stringify(all)); } catch (_) {}
+      renderChatSidebarList();
+      notifyParentChatSync();
+
+      try {
+        const r = await fetch(getChatEndpoint(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "toggle_pin_room", taskId: tid, memberKey })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d && d.status === "success" && d.pinned) {
+            all[memberKey] = d.pinned;
+            try { localStorage.setItem("dms_gchat_pinned_rooms_v2", JSON.stringify(all)); } catch (_) {}
+            renderChatSidebarList();
+          }
+        }
+      } catch (_) {}
+    }
+    window.togglePinChatSidebarRoom = togglePinChatSidebarRoom;
+
+    function renderChatSidebarList() {
+      const listEl = document.getElementById("tchatSidebarList");
+      if (!listEl) return;
+
+      const pinnedMap = getChatPinnedRoomsLocalMap();
+      const convs = [];
+      Object.entries(chatRoomsMeta || {}).forEach(([tid, info]) => {
+        if (!info || Number(info.count || 0) <= 0) return;
+        const task = (allTasks || []).find(t => String(t.id) === String(tid));
+        if (!task) return;
+        convs.push({
+          taskId: String(tid),
+          task,
+          meta: info,
+          unreadCount: getTaskChatUnreadCount(tid),
+          pinnedAt: Number(pinnedMap[String(tid)] || 0),
+          lastAt: Number(info.lastAt || 0)
+        });
+      });
+
+      // Nếu đang mở một task chưa có tin nhắn nào, vẫn hiển thị nó trong danh sách để biết đang ở đâu
+      if (activeChatTaskId && !convs.some(c => c.taskId === String(activeChatTaskId))) {
+        const activeT = (allTasks || []).find(t => String(t.id) === String(activeChatTaskId));
+        if (activeT) {
+          convs.push({
+            taskId: String(activeChatTaskId),
+            task: activeT,
+            meta: { count: 0, lastAt: 0, lastSenderName: "", lastPreview: "Chưa có tin nhắn" },
+            unreadCount: 0,
+            pinnedAt: Number(pinnedMap[String(activeChatTaskId)] || 0),
+            lastAt: 0
+          });
+        }
+      }
+
+      convs.sort((a, b) => {
+        if ((a.pinnedAt > 0) !== (b.pinnedAt > 0)) return a.pinnedAt > 0 ? -1 : 1;
+        if ((a.unreadCount > 0) !== (b.unreadCount > 0)) return a.unreadCount > 0 ? -1 : 1;
+        return b.lastAt - a.lastAt;
+      });
+
+      const isFixed = (t) => {
+        const s = String((t && t.status) || "").trim().toLowerCase();
+        return s === "cố định" || s === "fixed";
+      };
+      const regularConvs = convs.filter(c => !isFixed(c.task));
+      const fixedConvs = convs.filter(c => isFixed(c.task));
+      const regUnread = regularConvs.filter(c => c.unreadCount > 0).length;
+      const fixUnread = fixedConvs.filter(c => c.unreadCount > 0).length;
+
+      const totalEl = document.getElementById("tchatSbTotalCount");
+      const cntReg = document.getElementById("tchatSbCntRegular");
+      const cntFix = document.getElementById("tchatSbCntFixed");
+      const unrReg = document.getElementById("tchatSbUnrRegular");
+      const unrFix = document.getElementById("tchatSbUnrFixed");
+      if (totalEl) totalEl.textContent = String(convs.length);
+      if (cntReg) cntReg.textContent = String(regularConvs.length);
+      if (cntFix) cntFix.textContent = String(fixedConvs.length);
+      if (unrReg) { unrReg.textContent = regUnread > 0 ? String(regUnread) : ""; unrReg.classList.toggle("show", regUnread > 0); }
+      if (unrFix) { unrFix.textContent = fixUnread > 0 ? String(fixUnread) : ""; unrFix.classList.toggle("show", fixUnread > 0); }
+
+      const q = (document.getElementById("tchatSbSearchInput")?.value || "").trim().toLowerCase();
+      const pool = chatSidebarType === "fixed" ? fixedConvs : regularConvs;
+      const filtered = pool.filter(c => {
+        if (!q) return true;
+        const hay = [c.task.project, c.task.issue, c.task.priority, c.meta.lastSenderName, c.meta.lastPreview].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:28px 12px; color:#94a3b8; font-size:12px;">Không có cuộc trò chuyện nào</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const t = c.task;
+        const m = c.meta;
+        const isActive = activeChatTaskId && String(activeChatTaskId) === c.taskId;
+        const isPinned = c.pinnedAt > 0;
+        const isUnread = c.unreadCount > 0;
+        const projStyle = typeof getProjectStyle === "function" ? getProjectStyle(t.project || "") : "";
+        const projHtml = t.project ? `<span class="badge" style="${projStyle} margin:0; font-size:9.5px; padding:1px 6px;">${esc(t.project)}</span>` : "";
+        const prioCls = { P1: "badge-p1", P2: "badge-p2", P3: "badge-p3" }[t.priority || "P3"] || "badge-p3";
+        const prioHtml = `<span class="badge ${prioCls}" style="margin:0; font-size:9.5px; padding:1px 5px;">${esc(t.priority || "P3")}</span>`;
+        const senderPrefix = m.lastSenderName ? `<b>${esc(m.lastSenderName)}:</b> ` : "";
+        const preview = esc(m.lastPreview || "Chưa có tin nhắn");
+        const rightMeta = isUnread
+          ? `<span class="tchat-sb-unread-pill">${c.unreadCount > 99 ? "99+" : c.unreadCount}</span>`
+          : `<span class="tchat-sb-msg-cnt">${m.count} tin</span>`;
+
+        return `
+          <div class="tchat-sb-item ${isActive ? 'active' : ''} ${isPinned ? 'pinned' : ''} ${isUnread ? 'unread' : ''}" onclick="openTaskChat('${esc(c.taskId)}')">
+            <div class="tchat-sb-item-top">
+              <div class="tchat-sb-badges">${projHtml}${prioHtml}</div>
+              <div class="tchat-sb-right">
+                <span class="tchat-sb-time">${formatSidebarRelTime(c.lastAt)}</span>
+                <button type="button" class="tchat-sb-pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePinChatSidebarRoom('${esc(c.taskId)}', event)" title="${isPinned ? 'Bỏ ghim' : 'Ghim lên đầu'}">
+                  <i class="fa-solid fa-thumbtack"></i>
+                </button>
+              </div>
+            </div>
+            <div class="tchat-sb-issue" title="${esc(t.issue)}">${esc(t.issue)}</div>
+            <div class="tchat-sb-bot">
+              <div class="tchat-sb-preview">${senderPrefix}${preview}</div>
+              ${rightMeta}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    window.renderChatSidebarList = renderChatSidebarList;
 
     function toggleChatWideMode() {
       const dr = document.getElementById("taskChatDrawer");
@@ -7450,6 +7980,7 @@
         } else {
           renderTasks();
           updateChatHubBubble();
+          renderChatSidebarList();
         }
       } else if (e.data && e.data.type === "CHAT_READ_STATE_PUSH" && e.data.readMap) {
         const localMap = getChatReadMap();
@@ -7466,6 +7997,7 @@
           try { localStorage.setItem(getReadMapStorageKey(), JSON.stringify(localMap)); } catch (_) {}
           renderTasks();
           updateChatHubBubble();
+          renderChatSidebarList();
         }
       } else if (e.data && (e.data.type === "TAB_ACTIVATED" || e.data === "tab-activated")) {
         renderTasks();
