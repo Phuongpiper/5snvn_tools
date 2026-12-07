@@ -5895,6 +5895,7 @@
 
     /* ── Fetch & Render Messages ── */
     async function fetchRoomMessages(taskId, silent = false) {
+      if (silent && isSendingChatMessage) return;
       try {
         const ep = getChatEndpoint();
         const sinceParam = (silent && activeChatUpdatedAt > 0 && String(taskId) === String(activeChatTaskId))
@@ -6009,6 +6010,17 @@
     function renderChatMessages(scrollToBottom = true) {
       const bodyEl = document.getElementById("tchatBody");
       if (!bodyEl) return;
+
+      // Safety dedup by message id so UI can never render the same message twice
+      if (activeChatMessages.length > 1) {
+        const seenIds = new Set();
+        activeChatMessages = activeChatMessages.filter(m => {
+          if (!m || !m.id) return true;
+          if (seenIds.has(m.id)) return false;
+          seenIds.add(m.id);
+          return true;
+        });
+      }
 
       const me = getCurrentChatMember();
       const q = (document.getElementById("tchatSearchInput")?.value || "").trim().toLowerCase();
