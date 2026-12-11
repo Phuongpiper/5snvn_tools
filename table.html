@@ -702,12 +702,61 @@
     }
 
     .stitch-table td.cell-editable {
+      position: relative;
       cursor: pointer;
     }
 
     .stitch-table td.cell-editable:hover {
       box-shadow: inset 0 0 0 1.5px var(--primary-border);
       background-color: #fbfcfe;
+    }
+
+    .cell-copy-btn {
+      position: absolute;
+      top: 50%;
+      right: 4px;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(4px);
+      color: #475569;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer !important;
+      transition: opacity 0.12s ease, background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .stitch-table td.cell-editable:hover .cell-copy-btn,
+    .stitch-table tbody tr.row-locked td.cell-editable:hover .cell-copy-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .stitch-table td.cell-editable:has(.inline-editor) .cell-copy-btn {
+      display: none !important;
+    }
+
+    .cell-copy-btn:hover {
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #4f46e5;
+    }
+
+    .cell-copy-btn.copied {
+      opacity: 1;
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #059669;
     }
 
     .stitch-table td.cell-active {
@@ -4560,6 +4609,10 @@
           sheet.columns.forEach(col => {
             const val = row[col.id];
             const cellContent = renderCellContent(col, val, row.id, isLocked);
+            const hasCopyableValue = col.type !== "checkbox" && val !== undefined && val !== null && (Array.isArray(val) ? val.length > 0 : String(val).trim() !== "");
+            const copyBtnHtml = hasCopyableValue
+              ? `<button type="button" class="cell-copy-btn" data-row-id="${row.id}" data-col-id="${col.id}" title="Sao chép ô này"><i class="fa-regular fa-copy"></i></button>`
+              : "";
             const cellHighlight = (row.highlights && row.highlights[col.id]) || "";
             const effectiveBg = cellHighlight || rowHighlight || "";
             const tdStyle = `${rowHeightStyle} ${effectiveBg ? `background-color: ${effectiveBg};` : ''}`.trim();
@@ -4569,6 +4622,7 @@
             tbodyHtml += `
             <td class="cell-editable ${isLocked ? 'cell-locked' : ''} ${cellHlClass}" data-col-id="${col.id}" data-row-id="${row.id}" data-type="${col.type}" ${tdStyleAttr} ${isLocked ? 'title="Dòng đang bị khoá"' : ''}>
               ${cellContent}
+              ${copyBtnHtml}
             </td>
           `;
           });
@@ -4724,10 +4778,19 @@
           });
         });
 
+        // Quick Hover Copy Cell Button (works even on locked rows!)
+        document.querySelectorAll(".cell-copy-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            copyTableCellValue(btn.dataset.rowId, btn.dataset.colId, btn);
+          });
+        });
+
         // Cell Click / Edit
         document.querySelectorAll(".cell-editable").forEach(td => {
           td.addEventListener("click", (e) => {
-            if (e.target.classList.contains("cell-check-toggle")) return;
+            if (e.target.closest(".cell-copy-btn") || e.target.classList.contains("cell-check-toggle")) return;
             const colId = td.dataset.colId;
             const rowId = td.dataset.rowId;
             const type = td.dataset.type;
@@ -4750,6 +4813,63 @@
         // Attach row height resizers and row drag & drop
         attachRowResizers();
         attachRowDragAndDrop();
+      }
+
+      function copyTableCellValue(rowId, colId, btnEl) {
+        const sheet = getActiveSheet();
+        if (!sheet) return;
+        const row = sheet.rows?.find(r => r.id === rowId);
+        const col = sheet.columns?.find(c => c.id === colId);
+        if (!row || !col) return;
+        const raw = row[colId];
+        if (raw === undefined || raw === null) return;
+
+        let text = "";
+        if (col.type === "member") {
+          text = getRowMembers(raw).join(", ");
+        } else if (col.type === "date") {
+          text = formatDisplayDate(raw) || String(raw).trim();
+        } else {
+          text = String(raw).trim();
+        }
+        if (!text) return;
+
+        const onCopied = () => {
+          if (btnEl) {
+            btnEl.classList.add("copied");
+            btnEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+            setTimeout(() => {
+              btnEl.classList.remove("copied");
+              btnEl.innerHTML = '<i class="fa-regular fa-copy"></i>';
+            }, 1200);
+          }
+          const preview = text.length > 48 ? text.slice(0, 48) + "…" : text;
+          toast(`Đã sao chép: ${preview}`, "success");
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            ta.remove();
+            onCopied();
+          });
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          ta.remove();
+          onCopied();
+        }
       }
 
       function openCellEditor(td, colId, rowId, type) {
