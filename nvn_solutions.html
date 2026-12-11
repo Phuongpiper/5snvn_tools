@@ -1849,6 +1849,9 @@
     refineSearchInput.addEventListener("input", scheduleRenderTable);
     toggleAiPanelButton.addEventListener("click", () => {
       togglePanel(aiPanel, toggleAiPanelButton, "Trợ lý AI");
+      if (aiPanel.style.display !== "none") {
+        setTimeout(() => aiQuestionInput?.focus(), 40);
+      }
     });
     toggleColumnPanelButton.addEventListener("click", () => {
       togglePanel(columnPanel, toggleColumnPanelButton, "cấu hình cột");
@@ -2002,22 +2005,13 @@
       setupColumnSelectors();
       panelToggles.style.display = "flex";
       updateExportCounts(rows.length, rows.length);
-      columnPanel.style.display = "none";
-      toggleColumnPanelButton.classList.remove("active");
-      toggleColumnPanelButton.textContent = "Hiện cấu hình cột";
       if (!workbookData) {
         sheetChooser.style.display = "none";
       }
       searchPanel.style.display = "block";
-      aiPanel.style.display = "none";
-      toggleAiPanelButton.classList.remove("active");
-      toggleAiPanelButton.textContent = "Hiện Trợ lý AI";
       tableWrap.style.display = "block";
       emptyBox.style.display = "none";
       solutionDetail.style.display = "none";
-      aiOutputBody.innerHTML = "";
-      aiOutput.style.display = "none";
-      setAiStatus("");
       renderTable();
       if (!options.skipCache) {
         await saveCachedData(sourceName);
