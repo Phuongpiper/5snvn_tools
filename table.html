@@ -5956,9 +5956,32 @@
           }).join("");
         }
 
-        menu.style.display = "block";
-        menu.style.top = `${e.clientY + 4}px`;
-        menu.style.left = `${Math.min(e.clientX, window.innerWidth - 220)}px`;
+        function positionContextMenuSmart(menuEl, clientX, clientY) {
+          ["rowContextMenu", "colContextMenu", "sheetContextMenu"].forEach(id => {
+            const m = document.getElementById(id);
+            if (m && m !== menuEl) m.style.display = "none";
+          });
+          menuEl.style.maxHeight = `${Math.max(180, window.innerHeight - 20)}px`;
+          menuEl.style.overflowY = "auto";
+          menuEl.style.display = "block";
+          const mw = menuEl.offsetWidth || 230;
+          const mh = menuEl.offsetHeight || 320;
+          const pad = 10;
+
+          let top = clientY + 4;
+          if (top + mh > window.innerHeight - pad) {
+            if (clientY - 4 - mh >= pad) {
+              top = clientY - 4 - mh; // Lật mở lên trên khi ở nửa dưới màn hình
+            } else {
+              top = Math.max(pad, window.innerHeight - mh - pad);
+            }
+          }
+          const left = Math.min(Math.max(pad, clientX), Math.max(pad, window.innerWidth - mw - pad));
+          menuEl.style.top = `${Math.round(top)}px`;
+          menuEl.style.left = `${Math.round(left)}px`;
+        }
+
+        positionContextMenuSmart(menu, e.clientX, e.clientY);
       }
 
       function triggerInsertColFromContext(position) {
@@ -6432,9 +6455,24 @@
         e.stopPropagation();
         currentContextColId = colId;
         const menu = document.getElementById("colContextMenu");
+        if (!menu) return;
+        ["rowContextMenu", "sheetContextMenu"].forEach(id => {
+          const m = document.getElementById(id);
+          if (m) m.style.display = "none";
+        });
+        menu.style.maxHeight = `${Math.max(180, window.innerHeight - 20)}px`;
+        menu.style.overflowY = "auto";
         menu.style.display = "block";
-        menu.style.top = `${e.clientY + 5}px`;
-        menu.style.left = `${Math.min(e.clientX, window.innerWidth - 200)}px`;
+        const mw = menu.offsetWidth || 210;
+        const mh = menu.offsetHeight || 260;
+        const pad = 10;
+        let top = e.clientY + 5;
+        if (top + mh > window.innerHeight - pad) {
+          top = Math.max(pad, window.innerHeight - mh - pad);
+        }
+        const left = Math.min(Math.max(pad, e.clientX), Math.max(pad, window.innerWidth - mw - pad));
+        menu.style.top = `${Math.round(top)}px`;
+        menu.style.left = `${Math.round(left)}px`;
       }
 
       function triggerEditColumn() {
