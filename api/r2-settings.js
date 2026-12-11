@@ -100,7 +100,7 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       const r2Res = await r2Fetch("GET", "");
       if (r2Res.statusCode === 404) {
-        return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [] });
+        return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "" });
       }
       if (r2Res.statusCode === 200) {
         try {
@@ -110,10 +110,12 @@ module.exports = async function handler(req, res) {
             excludedPhones: Array.isArray(parsed.excludedPhones) ? parsed.excludedPhones : [],
             projectDids: (parsed && typeof parsed.projectDids === "object") ? parsed.projectDids : null,
             setupProjects: Array.isArray(parsed.setupProjects) ? parsed.setupProjects : [],
+            geminiApiKey: typeof parsed.geminiApiKey === "string" ? parsed.geminiApiKey : "",
+            geminiModel: typeof parsed.geminiModel === "string" ? parsed.geminiModel : "",
             updatedAt: parsed.updatedAt || Date.now()
           });
         } catch (_) {
-          return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [] });
+          return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "" });
         }
       }
       return res.status(502).json({ error: "R2 GET failed", status: r2Res.statusCode });
@@ -127,7 +129,7 @@ module.exports = async function handler(req, res) {
       }
 
       // Đọc bản hiện tại từ R2 để merge tránh ghi đè mất dữ liệu khác
-      let current = { hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [] };
+      let current = { hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "" };
       try {
         const getR = await r2Fetch("GET", "");
         if (getR.statusCode === 200 && getR.body) {
@@ -137,6 +139,8 @@ module.exports = async function handler(req, res) {
             if (Array.isArray(parsed.excludedPhones)) current.excludedPhones = parsed.excludedPhones;
             if (parsed.projectDids && typeof parsed.projectDids === "object") current.projectDids = parsed.projectDids;
             if (Array.isArray(parsed.setupProjects)) current.setupProjects = parsed.setupProjects;
+            if (typeof parsed.geminiApiKey === "string") current.geminiApiKey = parsed.geminiApiKey;
+            if (typeof parsed.geminiModel === "string") current.geminiModel = parsed.geminiModel;
           }
         }
       } catch (_) {}
@@ -152,6 +156,12 @@ module.exports = async function handler(req, res) {
       }
       if (bodyData && Array.isArray(bodyData.setupProjects)) {
         current.setupProjects = bodyData.setupProjects;
+      }
+      if (bodyData && typeof bodyData.geminiApiKey === "string") {
+        current.geminiApiKey = bodyData.geminiApiKey.trim();
+      }
+      if (bodyData && typeof bodyData.geminiModel === "string") {
+        current.geminiModel = bodyData.geminiModel.trim();
       }
       current.updatedAt = Date.now();
 

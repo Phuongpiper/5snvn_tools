@@ -513,6 +513,302 @@
       margin: 4px 0;
     }
 
+    /* Upgraded AI Suggestion UI */
+    .ai-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-key-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ai-key-badge.synced {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .ai-config-toggle-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ai-config-toggle-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .ai-ask-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-top: 12px;
+    }
+
+    .ai-question-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ai-question-wrap label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .ai-question-input {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 44px;
+      max-height: 120px;
+      padding: 10px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ai-question-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .ai-config-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .ai-key-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .ai-key-input-wrap input {
+      padding-right: 36px;
+    }
+
+    .ai-key-eye-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .ai-key-eye-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .ai-summary-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .ai-sug-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-sug-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 13px 15px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ai-sug-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .ai-sug-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .ai-sug-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ai-sug-rank {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .ai-sug-code {
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #0f172a;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .ai-sug-rel {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .ai-sug-rel.high { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .ai-sug-rel.med { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .ai-sug-rel.low { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .ai-sug-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+
+    .ai-sug-reason {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .ai-sug-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ai-sug-block {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+
+    .ai-sug-block.solution {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .ai-sug-block-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #475569;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .ai-sug-block.solution .ai-sug-block-lbl {
+      color: #15803d;
+    }
+
+    .ai-sug-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-sug-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ai-sug-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .ai-sug-btn.primary-soft {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .ai-sug-btn.primary-soft:hover {
+      background: #dbeafe;
+    }
+
+    @media (max-width: 720px) {
+      .ai-ask-row { flex-direction: column; align-items: stretch; }
+    }
+
     /* Best match detail */
     .detail-card {
       background: #fff;
@@ -954,43 +1250,75 @@
     <div class="card ai-card" id="aiPanel" style="display: none">
       <div class="ai-head">
         <div class="ai-head-left">
-          <h2>&#10024; Trợ lý AI</h2>
-          <p>Phân tích và viết lại giải pháp từ dữ liệu nội bộ</p>
+          <h2>&#10024; Trợ lý AI Gợi ý Solution</h2>
+          <p>Mô tả vấn đề đang gặp phải — AI sẽ phân tích và gợi ý các Solution phù hợp nhất từ kho dữ liệu nội bộ</p>
         </div>
-        <span class="ai-tag">AI từ dữ liệu nội bộ</span>
+        <div class="ai-head-right">
+          <span class="ai-key-badge" id="aiKeySyncBadge"><i class="fa-solid fa-cloud"></i> Đang kiểm tra Key R2...</span>
+          <button type="button" class="ai-config-toggle-btn" id="btnToggleAiConfig" title="Cấu hình Gemini API key dùng chung trên R2">
+            <i class="fa-solid fa-key"></i> Cấu hình Key
+          </button>
+        </div>
       </div>
-      <div class="ai-form">
-        <div class="field">
-          <label>Gemini API key</label>
-          <input id="geminiApiKey" type="password" placeholder="Dán API key từ Google AI Studio" />
+
+      <!-- Primary Question Box -->
+      <div class="ai-ask-row">
+        <div class="ai-question-wrap">
+          <label for="aiQuestionInput">
+            <span>Mô tả vấn đề / câu hỏi cần tìm giải pháp</span>
+            <span class="ai-tag" id="aiScopeTag">Phạm vi: Tất cả</span>
+          </label>
+          <textarea id="aiQuestionInput" class="ai-question-input" rows="2" placeholder="VD: NVBH bấm ghé thăm khách hàng báo lỗi chưa chụp ảnh, hoặc đơn hàng đã duyệt nhưng không đồng bộ... (Nhấn Enter để hỏi AI)"></textarea>
         </div>
-        <div class="field">
-          <label>Model</label>
-          <select id="geminiModel">
-            <option value="models/gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="models/gemini-2.5-pro">gemini-2.5-pro</option>
-            <option value="models/gemini-2.0-flash">gemini-2.0-flash</option>
-            <option value="models/gemini-1.5-flash">gemini-1.5-flash</option>
-          </select>
-        </div>
-        <div class="ai-btns">
-          <button class="primary" id="askGeminiButton" type="button">
-            <i class="fa-solid fa-paper-plane"></i>
-            Hỏi AI
+        <div class="ai-btns" style="padding-bottom: 2px;">
+          <button class="primary" id="askGeminiButton" type="button" style="height: 44px; padding: 0 16px;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Gợi ý Solution
           </button>
-          <button id="loadGeminiModelsButton" type="button">
-            <i class="fa-solid fa-rotate"></i>
-            Tải model
-          </button>
-          <button id="clearGeminiButton" type="button" title="Xóa kết quả AI">
+          <button id="clearGeminiButton" type="button" title="Xóa kết quả AI" style="height: 44px;">
             <i class="fa-solid fa-xmark" style="margin: 0; width: 15px; height: 15px"></i>
           </button>
         </div>
       </div>
+
+      <!-- Collapsible Shared API Key & Model Config (Synced on R2) -->
+      <div class="ai-config-box" id="aiConfigBox" style="display: none;">
+        <div class="ai-form" style="margin-top: 0;">
+          <div class="field">
+            <label>Gemini API key dùng chung (lưu trên R2 cho cả nhóm)</label>
+            <div class="ai-key-input-wrap">
+              <input id="geminiApiKey" type="password" placeholder="Dán API key từ Google AI Studio (aistudio.google.com/apikey)" />
+              <button type="button" class="ai-key-eye-btn" id="btnToggleGeminiKeyEye" title="Hiện / Ẩn API key">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Model</label>
+            <select id="geminiModel">
+              <option value="models/gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="models/gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="models/gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="models/gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+            </select>
+          </div>
+          <div class="ai-btns">
+            <button class="primary" id="saveGeminiKeyR2Button" type="button" title="Lưu API key và Model lên Cloud R2 để mọi người dùng chung">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              Lưu Key (R2)
+            </button>
+            <button id="loadGeminiModelsButton" type="button">
+              <i class="fa-solid fa-rotate"></i>
+              Tải model
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="status" id="aiStatus"></div>
       <div class="ai-result" id="aiOutput">
         <div class="ai-result-head">
-          <span>&#128172; Câu trả lời đề xuất</span>
+          <span>&#128172; Các Solution AI gợi ý</span>
           <span class="ai-tag" id="aiModelChip">Gemini</span>
         </div>
         <div class="ai-result-body" id="aiOutputBody"></div>
@@ -1213,6 +1541,13 @@
     const countBadge = document.getElementById("countBadge");
     const solutionDetail = document.getElementById("solutionDetail");
     const aiPanel = document.getElementById("aiPanel");
+    const aiQuestionInput = document.getElementById("aiQuestionInput");
+    const aiScopeTag = document.getElementById("aiScopeTag");
+    const aiKeySyncBadge = document.getElementById("aiKeySyncBadge");
+    const aiConfigBox = document.getElementById("aiConfigBox");
+    const btnToggleAiConfig = document.getElementById("btnToggleAiConfig");
+    const btnToggleGeminiKeyEye = document.getElementById("btnToggleGeminiKeyEye");
+    const saveGeminiKeyR2Button = document.getElementById("saveGeminiKeyR2Button");
     const geminiApiKey = document.getElementById("geminiApiKey");
     const geminiModel = document.getElementById("geminiModel");
     const askGeminiButton = document.getElementById("askGeminiButton");
@@ -1228,9 +1563,133 @@
       document.getElementById(id),
     );
     geminiApiKey.value = localStorage.getItem("geminiApiKey") || "";
-    geminiApiKey.addEventListener("change", () => {
-      localStorage.setItem("geminiApiKey", geminiApiKey.value.trim());
+    const savedGeminiModel = localStorage.getItem("geminiModel") || "";
+    if (savedGeminiModel) {
+      if (!Array.from(geminiModel.options).some((o) => o.value === savedGeminiModel)) {
+        const opt = document.createElement("option");
+        opt.value = savedGeminiModel;
+        opt.textContent = savedGeminiModel.replace(/^models\//, "");
+        geminiModel.appendChild(opt);
+      }
+      geminiModel.value = savedGeminiModel;
+    }
+
+    function updateAiKeyBadge(syncedOnR2) {
+      if (!aiKeySyncBadge) return;
+      const hasKey = Boolean(geminiApiKey.value.trim());
+      if (hasKey && syncedOnR2) {
+        aiKeySyncBadge.className = "ai-key-badge synced";
+        aiKeySyncBadge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Đã dùng Key chung (R2)';
+      } else if (hasKey) {
+        aiKeySyncBadge.className = "ai-key-badge";
+        aiKeySyncBadge.innerHTML = '<i class="fa-solid fa-key"></i> Key cục bộ (chưa lưu R2)';
+      } else {
+        aiKeySyncBadge.className = "ai-key-badge";
+        aiKeySyncBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Chưa có API Key';
+      }
+    }
+
+    async function loadSharedGeminiConfigFromR2() {
+      try {
+        const res = await fetch(`/api/r2-settings?t=${Date.now()}`, { cache: "no-cache" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const r2Key = String(data?.geminiApiKey || "").trim();
+        const r2Model = String(data?.geminiModel || "").trim();
+        if (r2Key) {
+          geminiApiKey.value = r2Key;
+          try { localStorage.setItem("geminiApiKey", r2Key); } catch (_) {}
+          if (r2Model) {
+            if (!Array.from(geminiModel.options).some((o) => o.value === r2Model)) {
+              const opt = document.createElement("option");
+              opt.value = r2Model;
+              opt.textContent = r2Model.replace(/^models\//, "");
+              geminiModel.appendChild(opt);
+            }
+            geminiModel.value = r2Model;
+            try { localStorage.setItem("geminiModel", r2Model); } catch (_) {}
+          }
+          updateAiKeyBadge(true);
+          if (aiConfigBox) aiConfigBox.style.display = "none";
+        } else {
+          updateAiKeyBadge(false);
+          if (!geminiApiKey.value.trim() && aiConfigBox) {
+            aiConfigBox.style.display = "block";
+          }
+        }
+      } catch (_) {
+        updateAiKeyBadge(false);
+        if (!geminiApiKey.value.trim() && aiConfigBox) {
+          aiConfigBox.style.display = "block";
+        }
+      }
+    }
+
+    async function saveSharedGeminiConfigToR2() {
+      const key = geminiApiKey.value.trim();
+      const model = geminiModel.value.trim() || "models/gemini-2.5-flash";
+      if (!key) {
+        setAiStatus("Vui lòng dán Gemini API key trước khi lưu lên R2.", "error");
+        return;
+      }
+      if (saveGeminiKeyR2Button) saveGeminiKeyR2Button.disabled = true;
+      setAiStatus("Đang lưu Gemini API key dùng chung lên Cloud R2...", "active");
+      try {
+        localStorage.setItem("geminiApiKey", key);
+        localStorage.setItem("geminiModel", model);
+        const res = await fetch("/api/r2-settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ geminiApiKey: key, geminiModel: model }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || data.status !== "success") {
+          throw new Error((data && data.error) || `HTTP ${res.status}`);
+        }
+        updateAiKeyBadge(true);
+        setAiStatus("Đã lưu API key & Model dùng chung lên Cloud R2 thành công! Mọi người đều có thể dùng ngay.", "success");
+      } catch (err) {
+        setAiStatus("Lỗi lưu Key lên R2: " + err.message, "error");
+      } finally {
+        if (saveGeminiKeyR2Button) saveGeminiKeyR2Button.disabled = false;
+      }
+    }
+
+    geminiApiKey.addEventListener("input", () => {
+      try { localStorage.setItem("geminiApiKey", geminiApiKey.value.trim()); } catch (_) {}
+      updateAiKeyBadge(false);
     });
+    geminiModel.addEventListener("change", () => {
+      try { localStorage.setItem("geminiModel", geminiModel.value.trim()); } catch (_) {}
+    });
+    if (btnToggleAiConfig) {
+      btnToggleAiConfig.addEventListener("click", () => {
+        if (!aiConfigBox) return;
+        const hidden = aiConfigBox.style.display === "none";
+        aiConfigBox.style.display = hidden ? "block" : "none";
+      });
+    }
+    if (btnToggleGeminiKeyEye) {
+      btnToggleGeminiKeyEye.addEventListener("click", () => {
+        const isPwd = geminiApiKey.type === "password";
+        geminiApiKey.type = isPwd ? "text" : "password";
+        btnToggleGeminiKeyEye.innerHTML = isPwd
+          ? '<i class="fa-regular fa-eye-slash"></i>'
+          : '<i class="fa-regular fa-eye"></i>';
+      });
+    }
+    if (saveGeminiKeyR2Button) {
+      saveGeminiKeyR2Button.addEventListener("click", saveSharedGeminiConfigToR2);
+    }
+    if (aiQuestionInput) {
+      aiQuestionInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          askGemini();
+        }
+      });
+    }
+    loadSharedGeminiConfigFromR2();
 
     fileInput.addEventListener("change", async function () {
       const file = fileInput.files[0];
@@ -1427,6 +1886,10 @@
     askGeminiButton.addEventListener("click", askGemini);
     loadGeminiModelsButton.addEventListener("click", loadGeminiModels);
     clearGeminiButton.addEventListener("click", () => {
+      if (aiQuestionInput) {
+        aiQuestionInput.value = "";
+        aiQuestionInput.focus();
+      }
       setAiStatus("");
       aiOutputBody.innerHTML = "";
       aiOutput.style.display = "none";
@@ -1803,6 +2266,14 @@
         return refineTokens.every((token) => searchText.includes(token));
       });
       const visibleRows = filtered.slice(0, MAX_RENDER_ROWS);
+      if (aiScopeTag) {
+        const scopeTotal = activeSolutionProject === "ALL"
+          ? rows.length
+          : rows.filter((r) => (r.__col_project || "NVN").trim().toUpperCase() === activeSolutionProject.toUpperCase()).length;
+        aiScopeTag.textContent = activeSolutionProject === "ALL"
+          ? `Phạm vi: Tất cả (${scopeTotal})`
+          : `Phạm vi: ${activeSolutionProject} (${scopeTotal})`;
+      }
       document.getElementById("tableHead").innerHTML =
         "<tr>" +
         selected
@@ -2101,80 +2572,340 @@
       solutionDetail.style.display = "block";
     }
 
+    const AI_VN_STOPWORDS = new Set([
+      "la", "bi", "khong", "duoc", "cua", "cho", "khi", "vao", "thi", "co", "va", "hay",
+      "hoac", "nhung", "voi", "trong", "ngoai", "tren", "duoi", "da", "dang", "se", "bi",
+      "lam", "sao", "the", "nao", "gi", "toi", "em", "anh", "chi", "nho", "giup", "loi",
+      "van", "de", "can", "muon", "hoi", "xin", "cach", "xu", "ly", "nay", "kia", "do", "cac", "mot"
+    ]);
+
+    function getSolutionRowFields(row) {
+      if (!row) return { project: "", code: "", name: "", checkInfo: "", issue: "", cause: "", solution: "", note: "" };
+      const colCode = findColumnByLabel("code");
+      const colName = findColumnByLabel("ten solution");
+      const colCheck = findColumnByLabel("kt them thong tin") || findColumnByLabel("thong tin can kiem tra");
+      const colIssue = findColumnByLabel("issue");
+      const colCause = findColumnByLabel("nguyen nhan");
+      const colSol = findColumnByLabel("solution");
+      const colNote = findColumnByLabel("ghi chu");
+
+      const code = String((colCode ? row[colCode] : "") || row.__col_1 || row.columnB || "").trim();
+      const name = String((colName ? row[colName] : "") || row.__col_4 || row.columnE || "").trim();
+      const checkInfo = String((colCheck ? row[colCheck] : "") || row.__col_6 || row.columnG || "").trim();
+      const issue = String((colIssue ? row[colIssue] : "") || "").trim();
+      const cause = String((colCause ? row[colCause] : "") || "").trim();
+      const solution = String((colSol ? row[colSol] : "") || row.__col_9 || row.columnJ || row.columnH || "").trim();
+      const note = String((colNote ? row[colNote] : "") || "").trim();
+      const project = String(row.__col_project || (code.match(/^([A-Za-z0-9]+)-/)?.[1] || "NVN")).trim().toUpperCase();
+      return { project, code, name, checkInfo, issue, cause, solution, note };
+    }
+
+    function buildAiSolutionContext(query) {
+      const scopeEntries = [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r) continue;
+        const proj = String(r.__col_project || "NVN").trim().toUpperCase();
+        if (activeSolutionProject !== "ALL" && proj !== activeSolutionProject.toUpperCase()) continue;
+        const f = getSolutionRowFields(r);
+        if (!f.code && !f.name) continue;
+        scopeEntries.push({ idx: i, row: r, fields: f, idxEntry: searchIndex[i] });
+      }
+
+      const normQuery = expandTextForSearch(query);
+      const rawTokens = Array.from(new Set(normQuery.split(/\s+/).filter((t) => t.length >= 2)));
+      const keyTokens = rawTokens.filter((t) => !AI_VN_STOPWORDS.has(t));
+      const tokensToUse = keyTokens.length ? keyTokens : rawTokens;
+
+      const scored = scopeEntries.map((item) => {
+        const allText = (item.idxEntry && item.idxEntry.allText) || normalizeForSearch(`${item.fields.code} ${item.fields.name} ${item.fields.checkInfo} ${item.fields.solution}`);
+        const nameNorm = normalizeForSearch(item.fields.name);
+        const codeNorm = normalizeForSearch(item.fields.code);
+        let score = 0;
+        let hitCount = 0;
+        if (codeNorm && normQuery.includes(codeNorm)) score += 120;
+        tokensToUse.forEach((tok) => {
+          if (allText.includes(tok)) {
+            hitCount++;
+            score += tok.length >= 4 ? 14 : 8;
+            if (nameNorm.includes(tok)) score += 16;
+          }
+        });
+        if (hitCount >= 2) score += hitCount * 10;
+        return { ...item, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+
+      const topDetailed = scored.slice(0, 18);
+      const topCodeSet = new Set(topDetailed.map((x) => `${x.fields.project}|${x.fields.code}|${x.fields.name}`));
+      const catalogOthers = scored
+        .filter((x) => !topCodeSet.has(`${x.fields.project}|${x.fields.code}|${x.fields.name}`))
+        .slice(0, 750);
+
+      const detailedText = topDetailed
+        .map((x, idx) => {
+          const f = x.fields;
+          const parts = [
+            `#${idx + 1} [${f.project}] Mã: ${f.code || "N/A"} | Tên Solution: ${f.name}`,
+            f.checkInfo ? `  - Thông tin cần kiểm tra: ${f.checkInfo}` : "",
+            f.cause ? `  - Nguyên nhân: ${f.cause}` : "",
+            f.solution ? `  - Hướng xử lý: ${f.solution}` : "",
+            f.note ? `  - Ghi chú: ${f.note}` : "",
+          ].filter(Boolean);
+          return parts.join("\n");
+        })
+        .join("\n\n");
+
+      const catalogText = catalogOthers
+        .map((x) => `[${x.fields.project}|${x.fields.code || "-"}] ${x.fields.name}`)
+        .join("\n");
+
+      return { scopeCount: scopeEntries.length, detailedText, catalogText };
+    }
+
+    function findRealSolutionRow(code, name, project) {
+      const cNorm = String(code || "").trim().toUpperCase();
+      const nNorm = normalizeForSearch(name || "");
+      const pNorm = String(project || "").trim().toUpperCase();
+      if (cNorm) {
+        const exactByCode = rows.find((r) => {
+          const f = getSolutionRowFields(r);
+          return f.code.toUpperCase() === cNorm && (!pNorm || f.project === pNorm);
+        }) || rows.find((r) => getSolutionRowFields(r).code.toUpperCase() === cNorm);
+        if (exactByCode) return exactByCode;
+      }
+      if (nNorm) {
+        const byName = rows.find((r) => normalizeForSearch(getSolutionRowFields(r).name) === nNorm);
+        if (byName) return byName;
+      }
+      return null;
+    }
+
+    function filterTableByAiCode(code, project) {
+      if (project && activeSolutionProject !== "ALL" && activeSolutionProject.toUpperCase() !== String(project).toUpperCase()) {
+        const allBtn = document.querySelector('.project-tab-btn[data-project="ALL"]');
+        if (allBtn) allBtn.click();
+      }
+      searchInput.value = code || "";
+      refineSearchInput.value = "";
+      renderTable();
+      document.querySelector(".table-card, .table-wrap, #tableHead")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    window.filterTableByAiCode = filterTableByAiCode;
+
+    function copyAiSuggestionText(btn, idx) {
+      const text = (window.__lastAiSuggestionCopies && window.__lastAiSuggestionCopies[idx]) || "";
+      if (!text) return;
+      const done = () => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã copy!';
+        setTimeout(() => { btn.innerHTML = orig; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        done();
+      }
+    }
+    window.copyAiSuggestionText = copyAiSuggestionText;
+
+    function renderAiSuggestions(parsed) {
+      const summary = String(parsed.summary || "").trim();
+      const suggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
+      window.__lastAiSuggestionCopies = [];
+
+      let html = "";
+      if (summary) {
+        html += `<div class="ai-summary-box"><strong><i class="fa-solid fa-lightbulb"></i> Nhận định nhanh:</strong> ${escapeHTML(summary)}</div>`;
+      }
+      if (!suggestions.length) {
+        html += `<p style="color:#64748b;">Không tìm thấy Solution phù hợp trực tiếp trong kho dữ liệu hiện tại. Bạn có thể mô tả rõ hơn triệu chứng lỗi hoặc đổi phạm vi Dự án sang <b>Tất cả</b>.</p>`;
+        return html;
+      }
+
+      html += '<div class="ai-sug-list">';
+      suggestions.slice(0, 6).forEach((s, idx) => {
+        const realRow = findRealSolutionRow(s.code, s.name, s.project);
+        const rf = realRow ? getSolutionRowFields(realRow) : null;
+
+        const proj = (rf?.project || s.project || "NVN").toUpperCase();
+        const code = rf?.code || s.code || "";
+        const name = rf?.name || s.name || "Solution đề xuất";
+        const checkInfo = rf?.checkInfo || s.checkInfo || "";
+        const steps = rf?.solution || s.steps || "";
+        const reason = String(s.reason || "").trim();
+        const rel = String(s.relevance || "Phù hợp").trim();
+        const relCls = /rất/i.test(rel) ? "high" : (/tham khảo/i.test(rel) ? "low" : "med");
+        const projPillCls = proj === "NVN" ? "project-pill-nvn" : proj === "LVN" ? "project-pill-lvn" : proj === "CPVN" ? "project-pill-cpvn" : proj === "CPTH" ? "project-pill-cpth" : "project-pill-other";
+
+        const copyPayload = [
+          code ? `[${proj}] ${code} - ${name}` : name,
+          checkInfo ? `Thông tin cần kiểm tra:\n${checkInfo}` : "",
+          steps ? `Hướng xử lý:\n${steps}` : "",
+        ].filter(Boolean).join("\n\n");
+        window.__lastAiSuggestionCopies[idx] = copyPayload;
+
+        const filterKey = code || name;
+        html += `
+          <div class="ai-sug-card">
+            <div class="ai-sug-top">
+              <div class="ai-sug-badges">
+                <span class="ai-sug-rank">#${idx + 1}</span>
+                <span class="project-pill ${projPillCls}">${escapeHTML(proj)}</span>
+                ${code ? `<span class="ai-sug-code">${escapeHTML(code)}</span>` : ""}
+              </div>
+              <span class="ai-sug-rel ${relCls}">${escapeHTML(rel)}</span>
+            </div>
+            <div class="ai-sug-title">${escapeHTML(name)}</div>
+            ${reason ? `<div class="ai-sug-reason"><i class="fa-solid fa-circle-info" style="color:#3b82f6;"></i> ${escapeHTML(reason)}</div>` : ""}
+            <div class="ai-sug-grid">
+              ${checkInfo ? `<div class="ai-sug-block"><span class="ai-sug-block-lbl"><i class="fa-solid fa-magnifying-glass"></i> Thông tin cần kiểm tra</span>${escapeHTML(checkInfo)}</div>` : ""}
+              ${steps ? `<div class="ai-sug-block solution"><span class="ai-sug-block-lbl"><i class="fa-solid fa-wrench"></i> Hướng xử lý (Solution)</span>${escapeHTML(steps)}</div>` : ""}
+            </div>
+            <div class="ai-sug-actions">
+              <button type="button" class="ai-sug-btn primary-soft" onclick="filterTableByAiCode('${escapeHTML(filterKey).replace(/'/g, "\\'")}', '${escapeHTML(proj)}')">
+                <i class="fa-solid fa-magnifying-glass"></i> Xem trong bảng
+              </button>
+              <button type="button" class="ai-sug-btn" onclick="copyAiSuggestionText(this, ${idx})">
+                <i class="fa-regular fa-copy"></i> Copy hướng xử lý
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      html += "</div>";
+      return html;
+    }
+
     async function askGemini() {
       const apiKey = geminiApiKey.value.trim();
-      const query = [searchInput.value.trim(), refineSearchInput.value.trim()]
+      const typedQuestion = aiQuestionInput ? aiQuestionInput.value.trim() : "";
+      const fallbackSearch = [searchInput.value.trim(), refineSearchInput.value.trim()]
         .filter(Boolean)
         .join(" / lọc tiếp: ");
+      const query = typedQuestion || fallbackSearch;
+
       if (!apiKey) {
-        setAiStatus("Bạn cần nhập Gemini API key trước.", "error");
+        if (aiConfigBox) aiConfigBox.style.display = "block";
+        setAiStatus('Chưa có Gemini API key. Hãy bấm "Cấu hình Key", dán API key rồi bấm "Lưu Key (R2)" để dùng chung.', "error");
         return;
       }
       if (!query) {
-        setAiStatus("Hãy nhập nội dung cần tìm trước khi hỏi AI.", "error");
+        setAiStatus("Hãy nhập mô tả vấn đề cần hỗ trợ vào ô câu hỏi ở trên trước khi bấm Gợi ý Solution.", "error");
+        aiQuestionInput?.focus();
         return;
       }
-      if (!bestMatchRow) {
-        setAiStatus("Chưa có dòng giải pháp phù hợp để gửi cho AI.", "error");
+      if (!rows || !rows.length) {
+        setAiStatus("Dữ liệu Solutions chưa được tải xong. Vui lòng đợi vài giây rồi thử lại.", "error");
         return;
       }
+
       askGeminiButton.disabled = true;
+      const { scopeCount, detailedText, catalogText } = buildAiSolutionContext(query);
       setAiStatus(
-        "AI đang phân tích dữ liệu và viết câu trả lời...",
+        `AI đang phân tích ${scopeCount} giải pháp nội bộ để chọn Solution phù hợp nhất...`,
         "active",
       );
       aiOutput.style.display = "none";
       aiOutputBody.innerHTML = "";
+
+      const systemPrompt = [
+        "Bạn là trợ lý tra cứu Solution hỗ trợ DMS cho đội vận hành.",
+        "NHIỆM VỤ: Đọc mô tả vấn đề người dùng hỏi và chọn ra 1 đến 5 Solution phù hợp nhất CHỈ từ danh sách giải pháp nội bộ được cung cấp.",
+        "QUY TẮC BẮT BUỘC:",
+        "- Tuyệt đối KHÔNG tự bịa mã giải pháp hoặc giải pháp không có trong dữ liệu.",
+        "- Ưu tiên chọn đúng ngữ nghĩa (kể cả khi người dùng dùng từ đồng nghĩa khác với tên solution).",
+        "- Xếp thứ tự từ phù hợp nhất đến tham khảo.",
+        "- Trả về JSON hợp lệ đúng cấu trúc:",
+        '{"summary":"Nhận định ngắn 1-2 câu bằng tiếng Việt","suggestions":[{"code":"MÃ CHÍNH XÁC","project":"NVN|LVN|CPTH|CPVN","name":"Tên solution chính xác","relevance":"Rất phù hợp|Phù hợp|Tham khảo","reason":"Giải thích ngắn 1 câu vì sao khớp","checkInfo":"Thông tin cần kiểm tra nếu có","steps":"Hướng xử lý nếu có"}]}'
+      ].join("\n");
+
+      const userPrompt = [
+        `VẤN ĐỀ NGƯỜI DÙNG HỎI:\n${query}`,
+        `\n=== TOP GIẢI PHÁP LIÊN QUAN (CHI TIẾT ĐẦY ĐỦ) ===\n${detailedText || "(Không có)"}`,
+        catalogText ? `\n=== DANH MỤC TỔNG HỢP CÁC GIẢI PHÁP KHÁC TRONG PHẠM VI ([DỰ ÁN|MÃ] TÊN) ===\n${catalogText}` : "",
+        "\nHãy trả về JSON gợi ý các Solution phù hợp nhất."
+      ].join("\n");
+
       try {
         const modelPath = getSelectedGeminiModelPath();
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/${modelPath}:generateContent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey,
-            },
-            body: JSON.stringify({
-              system_instruction: {
-                parts: [
-                  {
-                    text: "Bạn là trợ lý tra cứu giải pháp quy trình hệ thống. Chỉ dựa trên dữ liệu Excel được cung cấp. Nếu dữ liệu thiếu, nói rõ là chưa có trong file. Trả lời tiếng Việt rõ ràng bằng Markdown ngắn gọn, dùng tiêu đề cấp 3 và danh sách cho các mục kiểm tra, nguyên nhân, hướng xử lý.",
-                  },
-                ],
+        const callApi = async (useJsonMode) => {
+          const genCfg = { maxOutputTokens: 2048, temperature: 0.2 };
+          if (useJsonMode) genCfg.responseMimeType = "application/json";
+          return await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/${modelPath}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey,
               },
-              contents: [
-                {
-                  parts: [
-                    {
-                      text: `Câu hỏi người dùng: ${query}\n\nDữ liệu dòng giải pháp phù hợp nhất:\n${rowToPromptText(bestMatchRow)}\n\nHãy viết câu trả lời dễ đọc cho nhân viên hỗ trợ. Không thêm thông tin không có trong dữ liệu.`,
-                    },
-                  ],
-                },
-              ],
-              generationConfig: { maxOutputTokens: 1600 },
-            }),
-          },
-        );
-        const data = await response.json();
-        if (!response.ok)
-          throw new Error(
-            data.error?.message || "Gemini API trả về lỗi không xác định.",
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ parts: [{ text: userPrompt }] }],
+                generationConfig: genCfg,
+              }),
+            },
           );
-        const answer =
+        };
+
+        let response = await callApi(true);
+        let data = await response.json();
+        if (!response.ok && /responseMimeType|json/i.test(data?.error?.message || "")) {
+          response = await callApi(false);
+          data = await response.json();
+        }
+        if (!response.ok) {
+          throw new Error(data.error?.message || "Gemini API trả về lỗi không xác định.");
+        }
+
+        const rawAnswer =
           data.candidates?.[0]?.content?.parts
             ?.map((p) => p.text || "")
             .join("")
-            .trim() || "Gemini không trả về nội dung.";
-        aiOutputBody.innerHTML = formatAiAnswer(answer);
+            .trim() || "";
+
+        let parsedJson = null;
+        try {
+          const cleaned = rawAnswer.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+          const firstBrace = cleaned.indexOf("{");
+          const lastBrace = cleaned.lastIndexOf("}");
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            parsedJson = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          }
+        } catch (_) {}
+
+        if (parsedJson && Array.isArray(parsedJson.suggestions)) {
+          aiOutputBody.innerHTML = renderAiSuggestions(parsedJson);
+          setAiStatus(
+            `Đã tìm thấy ${parsedJson.suggestions.length} Solution phù hợp từ ${scopeCount} giải pháp nội bộ.`,
+            "success",
+          );
+        } else {
+          aiOutputBody.innerHTML = formatAiAnswer(rawAnswer || "Gemini không trả về nội dung.");
+          setAiStatus("Đã tạo câu trả lời thành công.", "success");
+        }
+
         aiModelChip.textContent = getGeminiModelDisplayName(modelPath);
         aiOutput.style.display = "block";
-        setAiStatus("Đã tạo câu trả lời thành công.", "success");
       } catch (err) {
-        const message = /not found|not supported|ListModels/i.test(
-          err.message,
-        )
-          ? 'Model đang chọn không khả dụng với API key này. Bấm "Tải model" để xem danh sách model hỗ trợ.'
+        const message = /not found|not supported|ListModels/i.test(err.message)
+          ? 'Model đang chọn không khả dụng với API key này. Mở "Cấu hình Key" → bấm "Tải model" để chọn model hỗ trợ.'
           : "Không gọi được Gemini: " + err.message;
         setAiStatus(message, "error");
         console.error(err);
