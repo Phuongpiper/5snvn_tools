@@ -1254,8 +1254,7 @@
           <p>Mô tả vấn đề đang gặp phải — AI sẽ phân tích và gợi ý các Solution phù hợp nhất từ kho dữ liệu nội bộ</p>
         </div>
         <div class="ai-head-right">
-          <span class="ai-key-badge" id="aiKeySyncBadge"><i class="fa-solid fa-cloud"></i> Đang kiểm tra Key R2...</span>
-          <button type="button" class="ai-config-toggle-btn" id="btnToggleAiConfig" title="Cấu hình Gemini API key dùng chung trên R2">
+          <button type="button" class="ai-config-toggle-btn" id="btnToggleAiConfig" title="Cấu hình Gemini API key">
             <i class="fa-solid fa-key"></i> Cấu hình Key
           </button>
         </div>
@@ -1285,7 +1284,7 @@
       <div class="ai-config-box" id="aiConfigBox" style="display: none;">
         <div class="ai-form" style="margin-top: 0; grid-template-columns: 1fr auto;">
           <div class="field">
-            <label>Gemini API key dùng chung (lưu trên R2 — tự động chọn &amp; chuyển model khi lỗi/hết quota)</label>
+            <label>Gemini API key</label>
             <div class="ai-key-input-wrap">
               <input id="geminiApiKey" type="password" placeholder="Dán API key từ Google AI Studio (aistudio.google.com/apikey)" />
               <button type="button" class="ai-key-eye-btn" id="btnToggleGeminiKeyEye" title="Hiện / Ẩn API key">
@@ -1294,9 +1293,9 @@
             </div>
           </div>
           <div class="ai-btns">
-            <button class="primary" id="saveGeminiKeyR2Button" type="button" title="Lưu API key lên Cloud R2 để mọi người dùng chung">
+            <button class="primary" id="saveGeminiKeyR2Button" type="button" title="Lưu API key">
               <i class="fa-solid fa-cloud-arrow-up"></i>
-              Lưu Key (R2)
+              Lưu key
             </button>
           </div>
         </div>
