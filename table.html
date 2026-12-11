@@ -3519,6 +3519,10 @@
     let cloudSaveTimer = null;
     let isCloudSaving = false;
     let lastLocalActionTime = 0;
+    let localEditVersion = 0;
+    let lastSavedVersion = 0;
+    let hasUnsavedCloudChanges = false;
+    let pendingCloudSaveRetry = 0;
     const deletedSheetIds = new Set();
 
     // Kiểm tra xem trang có đang là tab active hay không
@@ -3571,7 +3575,11 @@
     // Chỉ sync nếu tab đang được active, không tự bật AutoSync
     window.addEventListener("pageshow", () => {
       if (isTableTabActive) {
-        fetchTableFromCloud(true);
+        if (hasUnsavedCloudChanges || localEditVersion > lastSavedVersion) {
+          pushTableToCloud();
+        } else {
+          fetchTableFromCloud(true);
+        }
         startTableAutoSync();
       }
       syncProjectsFromTaskBackend();
@@ -3582,17 +3590,28 @@
     window.addEventListener("message", (e) => {
       if (!e.data) return;
       if (e.data === "tab-activated" || e.data?.type === "TAB_ACTIVATED") {
-        // Người dùng vào tab table: bật AutoSync và fetch dữ liệu mới nhất
+        // Người dùng vào tab table: bật AutoSync và chỉ fetch nếu không có thay đổi chưa lưu
         isTableTabActive = true;
-        fetchTableFromCloud(true);
+        if (hasUnsavedCloudChanges || localEditVersion > lastSavedVersion) {
+          pushTableToCloud();
+        } else {
+          fetchTableFromCloud(true);
+        }
         startTableAutoSync();
         syncProjectsFromTaskBackend();
         syncMembersFromTaskBackend();
         syncDtListFromCloud();
         console.log("[Table AutoSync] Tab activated → AutoSync ON");
       } else if (e.data === "tab-deactivated" || e.data?.type === "TAB_DEACTIVATED") {
-        // Người dùng rời khỏi tab table: dừng AutoSync ngay lập tức
+        // Người dùng rời khỏi tab table: lưu ngay nếu có dữ liệu chưa đẩy lên cloud, rồi dừng AutoSync
         isTableTabActive = false;
+        if (cloudSaveTimer) {
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = null;
+        }
+        if (hasUnsavedCloudChanges || localEditVersion > lastSavedVersion) {
+          pushTableToCloud();
+        }
         stopTableAutoSync();
         console.log("[Table AutoSync] Tab deactivated → AutoSync OFF");
       }
@@ -3600,11 +3619,22 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
-        // Người dùng rời khỏi trình duyệt / chuyển tab trình duyệt: tắt AutoSync
+        // Người dùng chuyển cửa sổ (VD Alt+Tab đi copy): đẩy ngay dữ liệu đang chờ lưu lên cloud
+        if (cloudSaveTimer) {
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = null;
+        }
+        if (hasUnsavedCloudChanges || localEditVersion > lastSavedVersion) {
+          pushTableToCloud();
+        }
         stopTableAutoSync();
       } else if (isTableTabActive) {
-        // Trở lại trình duyệt VÀ đang ở tab table: fetch lại + bật AutoSync
-        fetchTableFromCloud(true);
+        // Trở lại trình duyệt VÀ đang ở tab table: nếu còn dữ liệu chưa lưu thì ưu tiên đẩy lên, không kéo đè
+        if (hasUnsavedCloudChanges || localEditVersion > lastSavedVersion || isCloudSaving || cloudSaveTimer) {
+          if (!isCloudSaving && !cloudSaveTimer) pushTableToCloud();
+        } else {
+          fetchTableFromCloud(true);
+        }
         startTableAutoSync();
         syncDtListFromCloud();
       }
@@ -3693,6 +3723,10 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         showAutoSaveIndicator("saving");
         if (markDirty) {
+          lastLocalActionTime = Date.now();
+          localEditVersion++;
+          hasUnsavedCloudChanges = true;
+          pendingCloudSaveRetry = 0;
           recordHistory(true);
           scheduleCloudSave();
         } else {
@@ -3703,15 +3737,21 @@
       }
     }
 
-    function scheduleCloudSave() {
+    function scheduleCloudSave(delayMs = 350) {
       if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
       showAutoSaveIndicator("saving");
-      cloudSaveTimer = setTimeout(pushTableToCloud, 400);
+      cloudSaveTimer = setTimeout(() => {
+        cloudSaveTimer = null;
+        pushTableToCloud();
+      }, delayMs);
     }
 
     async function pushTableToCloud() {
+      // Nếu đang lưu 1 batch trước đó, KHÔNG bỏ rơi thay đổi mới — finally() sẽ tự lưu tiếp khi batch hiện tại xong!
       if (isCloudSaving) return;
       isCloudSaving = true;
+      const versionToSave = localEditVersion;
+      let saveSucceeded = false;
       try {
         let endpoint = getTableApiEndpoint();
 
@@ -3724,44 +3764,25 @@
           updatedAt: Date.now()
         };
 
-        let res;
-        try {
-          res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-        } catch (fetchErr) {
-          if (false) {
-            tableApiBaseOverride = "";
-            endpoint = getTableApiEndpoint();
-            res = await fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-          } else {
-            throw fetchErr;
-          }
-        }
-
-        if (!res.ok && (res.status === 404 || res.status === 502) && false) {
-          tableApiBaseOverride = "";
-          endpoint = getTableApiEndpoint();
-          res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-        }
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
 
         if (res && res.ok) {
+          saveSucceeded = true;
           const json = await res.json();
           const newEtag = res.headers.get("ETag") || json.etag || String(json.updatedAt || Date.now());
           currentTableEtag = newEtag;
+          lastSavedVersion = Math.max(lastSavedVersion, versionToSave);
+          pendingCloudSaveRetry = 0;
           localStorage.setItem("r2_table_etag", newEtag);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-          showAutoSaveIndicator("saved");
+          if (localEditVersion === lastSavedVersion) {
+            hasUnsavedCloudChanges = false;
+            showAutoSaveIndicator("saved");
+          }
           try { if (tableBroadcastChannel) tableBroadcastChannel.postMessage({ type: "TABLE_SAVED", timestamp: Date.now() }); } catch (_) { }
           if (tableBroadcast) {
             try {
@@ -3776,46 +3797,48 @@
         showAutoSaveIndicator("error");
       } finally {
         isCloudSaving = false;
-        cloudSaveTimer = null;
+        if (localEditVersion > lastSavedVersion) {
+          if (saveSucceeded) {
+            // Có thao tác nhập mới diễn ra trong lúc đang POST -> lưu tiếp ngay không mất dữ liệu
+            scheduleCloudSave(120);
+          } else if (pendingCloudSaveRetry < 4) {
+            // Lỗi mạng tạm thời -> tự thử lưu lại tối đa 4 lần
+            pendingCloudSaveRetry++;
+            scheduleCloudSave(1500 * pendingCloudSaveRetry);
+          }
+        }
       }
     }
 
     async function fetchTableFromCloud(silent = false) {
+      // Nếu đang có dữ liệu chưa lưu lên cloud hoặc vừa mới nhập -> KHÔNG kéo dữ liệu cũ đè lên
+      if (silent && (hasUnsavedCloudChanges || cloudSaveTimer || isCloudSaving || localEditVersion > lastSavedVersion || (Date.now() - lastLocalActionTime < 5000))) {
+        return;
+      }
+      const fetchStartVersion = localEditVersion;
       try {
         if (!silent) showAutoSaveIndicator("saving");
         let endpoint = getTableApiEndpoint();
         const separator = endpoint.includes("?") ? "&" : "?";
-        let res;
-        try {
-          res = await fetch(`${endpoint}${separator}t=${Date.now()}`, { cache: "no-cache" });
-        } catch (fetchErr) {
-          if (false) {
-            tableApiBaseOverride = "";
-            endpoint = getTableApiEndpoint();
-            const sep2 = endpoint.includes("?") ? "&" : "?";
-            res = await fetch(`${endpoint}${sep2}t=${Date.now()}`, { cache: "no-cache" });
-          } else {
-            throw fetchErr;
-          }
-        }
-
-        if (!res.ok && (res.status === 404 || res.status === 502) && false) {
-          tableApiBaseOverride = "";
-          endpoint = getTableApiEndpoint();
-          const sep2 = endpoint.includes("?") ? "&" : "?";
-          res = await fetch(`${endpoint}${sep2}t=${Date.now()}`, { cache: "no-cache" });
-        }
+        const res = await fetch(`${endpoint}${separator}t=${Date.now()}`, { cache: "no-cache" });
 
         if (!res || !res.ok) {
           if (!silent) showAutoSaveIndicator("saved");
           return;
         }
+        const data = await res.json();
+
+        // Chốt chặn quan trọng: nếu người dùng bắt đầu sửa/nhập dữ liệu TRONG LÚC request GET đang chạy -> bỏ qua response cũ!
+        if (localEditVersion !== fetchStartVersion || hasUnsavedCloudChanges || cloudSaveTimer || isCloudSaving || (Date.now() - lastLocalActionTime < 5000)) {
+          return;
+        }
+
         const newEtag = res.headers.get("ETag") || res.headers.get("Last-Modified");
         if (newEtag) {
           currentTableEtag = newEtag;
           localStorage.setItem("r2_table_etag", newEtag);
         }
-        const data = await res.json();
+
         if (data && Array.isArray(data.sheets) && data.sheets.length > 0) {
           const validIncomingSheets = data.sheets.filter(s => s && s.id && !deletedSheetIds.has(s.id));
           if (validIncomingSheets.length === 0) return;
@@ -3826,11 +3849,11 @@
             const activeTag = document.activeElement ? document.activeElement.tagName : "";
             const isEditingCell = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" ||
               Boolean(document.querySelector(".inline-editor")) ||
-              Boolean(document.querySelector(".picker-popup.show")) ||
+              Boolean(document.querySelector(".member-picker-popup, .status-picker-popup, .project-picker-popup, .dt-picker-popup, .picker-popup.show")) ||
               Boolean(document.querySelector(".modal-backdrop.show")) ||
               Boolean(document.querySelector(".context-menu[style*='display: block']"));
 
-            if ((silent && isEditingCell) || cloudSaveTimer || isCloudSaving || (Date.now() - lastLocalActionTime < 2500)) {
+            if (silent && isEditingCell) {
               return;
             }
 
@@ -3885,7 +3908,7 @@
     async function checkTableEtag() {
       try {
         if (document.visibilityState === "hidden") return;
-        if (cloudSaveTimer || isCloudSaving) return;
+        if (hasUnsavedCloudChanges || cloudSaveTimer || isCloudSaving || localEditVersion > lastSavedVersion || (Date.now() - lastLocalActionTime < 5000)) return;
         let endpoint = getTableApiEndpoint();
         const separator = endpoint.includes("?") ? "&" : "?";
         const res = await fetch(`${endpoint}${separator}t=${Date.now()}`, {
@@ -3922,7 +3945,16 @@
     async function forceSyncTableWithCloud() {
       showAutoSaveIndicator("saving");
       toast("Đang đồng bộ dữ liệu Bảng tính với đám mây...", "info");
-      await pushTableToCloud();
+      if (cloudSaveTimer) {
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = null;
+      }
+      while (isCloudSaving) {
+        await new Promise(r => setTimeout(r, 80));
+      }
+      if (hasUnsavedCloudChanges || localEditVersion > lastSavedVersion) {
+        await pushTableToCloud();
+      }
       await fetchTableFromCloud(false);
       toast("Đã đồng bộ Bảng tính thành công!", "success");
     }
@@ -4741,6 +4773,7 @@
 
         // 1. DATE PICKER
         if (type === "date") {
+          lastLocalActionTime = Date.now();
           const input = document.createElement("input");
           input.type = "date";
           input.className = "inline-editor";
@@ -4751,7 +4784,10 @@
             try { input.showPicker(); } catch (e) { }
           }
 
+          let closed = false;
           const handleSave = () => {
+            if (closed) return;
+            closed = true;
             const newVal = input.value;
             input.remove();
             updateCellValue(rowId, colId, newVal);
@@ -4760,8 +4796,8 @@
           input.addEventListener("change", handleSave);
           input.addEventListener("blur", handleSave);
           input.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") handleSave();
-            if (e.key === "Escape") input.remove();
+            if (e.key === "Enter") { e.preventDefault(); handleSave(); }
+            if (e.key === "Escape") { closed = true; input.remove(); }
           });
           return;
         }
@@ -4785,6 +4821,7 @@
         }
 
         // 5. TEXT / NUMBER / LINK
+        lastLocalActionTime = Date.now();
         const input = document.createElement("input");
         input.type = type === "number" ? "number" : "text";
         input.className = "inline-editor";
@@ -4793,16 +4830,20 @@
         input.focus();
         input.select();
 
+        let closed = false;
         const handleSave = () => {
+          if (closed) return;
+          closed = true;
           const newVal = input.value.trim();
           input.remove();
           updateCellValue(rowId, colId, type === "number" ? (newVal === "" ? "" : Number(newVal)) : newVal);
         };
 
+        input.addEventListener("input", () => { lastLocalActionTime = Date.now(); });
         input.addEventListener("blur", handleSave);
         input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") handleSave();
-          if (e.key === "Escape") input.remove();
+          if (e.key === "Enter") { e.preventDefault(); handleSave(); }
+          if (e.key === "Escape") { closed = true; input.remove(); }
         });
       }
 
