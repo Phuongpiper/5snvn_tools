@@ -100,7 +100,7 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       const r2Res = await r2Fetch("GET", "");
       if (r2Res.statusCode === 404) {
-        return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "" });
+        return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "", solutionFiltersByMember: {} });
       }
       if (r2Res.statusCode === 200) {
         try {
@@ -112,10 +112,11 @@ module.exports = async function handler(req, res) {
             setupProjects: Array.isArray(parsed.setupProjects) ? parsed.setupProjects : [],
             geminiApiKey: typeof parsed.geminiApiKey === "string" ? parsed.geminiApiKey : "",
             geminiModel: typeof parsed.geminiModel === "string" ? parsed.geminiModel : "",
+            solutionFiltersByMember: (parsed && parsed.solutionFiltersByMember && typeof parsed.solutionFiltersByMember === "object" && !Array.isArray(parsed.solutionFiltersByMember)) ? parsed.solutionFiltersByMember : {},
             updatedAt: parsed.updatedAt || Date.now()
           });
         } catch (_) {
-          return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "" });
+          return res.status(200).json({ hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "", solutionFiltersByMember: {} });
         }
       }
       return res.status(502).json({ error: "R2 GET failed", status: r2Res.statusCode });
@@ -129,7 +130,7 @@ module.exports = async function handler(req, res) {
       }
 
       // Đọc bản hiện tại từ R2 để merge tránh ghi đè mất dữ liệu khác
-      let current = { hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "" };
+      let current = { hiddenTabs: [], excludedPhones: [], projectDids: null, setupProjects: [], geminiApiKey: "", geminiModel: "", solutionFiltersByMember: {} };
       try {
         const getR = await r2Fetch("GET", "");
         if (getR.statusCode === 200 && getR.body) {
@@ -141,6 +142,9 @@ module.exports = async function handler(req, res) {
             if (Array.isArray(parsed.setupProjects)) current.setupProjects = parsed.setupProjects;
             if (typeof parsed.geminiApiKey === "string") current.geminiApiKey = parsed.geminiApiKey;
             if (typeof parsed.geminiModel === "string") current.geminiModel = parsed.geminiModel;
+            if (parsed.solutionFiltersByMember && typeof parsed.solutionFiltersByMember === "object" && !Array.isArray(parsed.solutionFiltersByMember)) {
+              current.solutionFiltersByMember = parsed.solutionFiltersByMember;
+            }
           }
         }
       } catch (_) {}
@@ -162,6 +166,13 @@ module.exports = async function handler(req, res) {
       }
       if (bodyData && typeof bodyData.geminiModel === "string") {
         current.geminiModel = bodyData.geminiModel.trim();
+      }
+      if (bodyData && typeof bodyData.solutionFilterMemberKey === "string" && typeof bodyData.solutionFilterProject === "string") {
+        const mKey = bodyData.solutionFilterMemberKey.trim().toLowerCase().slice(0, 80);
+        const pVal = bodyData.solutionFilterProject.trim().toUpperCase().slice(0, 40);
+        if (mKey && pVal) {
+          current.solutionFiltersByMember = Object.assign({}, current.solutionFiltersByMember || {}, { [mKey]: pVal });
+        }
       }
       current.updatedAt = Date.now();
 

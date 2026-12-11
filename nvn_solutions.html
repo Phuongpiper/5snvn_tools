@@ -1426,7 +1426,68 @@
     // CATEGORY_MAP removed per request
     const MAX_RENDER_ROWS = 200;
     const CACHE_KEY = "dms_solutions_multi_cache_v5";
-    let activeSolutionProject = "ALL";
+    const SOL_PROJ_FILTER_LS_KEY = "dms_solutions_proj_filter_by_member_v1";
+
+    function getCurrentSolutionsMemberKey() {
+      try {
+        const raw = localStorage.getItem("dms_current_member");
+        if (raw) {
+          const p = JSON.parse(raw);
+          const id = String((p && (p.code || p.name)) || "").trim().toLowerCase();
+          if (id) return id;
+        }
+        const uCode = String(localStorage.getItem("app_user_code") || "").trim().toLowerCase();
+        if (uCode) return uCode;
+        const uName = String(localStorage.getItem("app_user_name") || "").trim().toLowerCase();
+        if (uName) return uName;
+      } catch (_) {}
+      return "";
+    }
+
+    function readLocalSolutionFilterMap() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SOL_PROJ_FILTER_LS_KEY) || "{}");
+        return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function getSavedSolutionFilterForCurrentMember() {
+      const mKey = getCurrentSolutionsMemberKey();
+      if (!mKey) return "ALL";
+      const map = readLocalSolutionFilterMap();
+      return String(map[mKey] || "ALL").trim().toUpperCase() || "ALL";
+    }
+
+    function saveSolutionFilterForCurrentMember(projVal) {
+      const mKey = getCurrentSolutionsMemberKey();
+      const val = String(projVal || "ALL").trim().toUpperCase() || "ALL";
+      if (!mKey) return;
+      const map = readLocalSolutionFilterMap();
+      map[mKey] = val;
+      try { localStorage.setItem(SOL_PROJ_FILTER_LS_KEY, JSON.stringify(map)); } catch (_) {}
+      fetch("/api/r2-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ solutionFilterMemberKey: mKey, solutionFilterProject: val }),
+      }).catch(() => {});
+    }
+
+    function applySavedSolutionFilterForCurrentMember(shouldRender = true) {
+      const saved = getSavedSolutionFilterForCurrentMember();
+      const valid = saved === "ALL" || !availableProjects.length || availableProjects.includes(saved);
+      const nextProj = valid ? saved : "ALL";
+      if (activeSolutionProject !== nextProj) {
+        activeSolutionProject = nextProj;
+        if (shouldRender && rows && rows.length) {
+          renderProjectTabs();
+          renderTable();
+        }
+      }
+    }
+
+    let activeSolutionProject = getSavedSolutionFilterForCurrentMember();
     let availableProjects = [];
     let projectCounts = {};
     const CACHE_DB_NAME = "dms_search_cache_db";
@@ -1579,6 +1640,11 @@
         const res = await fetch(`/api/r2-settings?t=${Date.now()}`, { cache: "no-cache" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
+        if (data && data.solutionFiltersByMember && typeof data.solutionFiltersByMember === "object") {
+          const merged = Object.assign({}, readLocalSolutionFilterMap(), data.solutionFiltersByMember);
+          try { localStorage.setItem(SOL_PROJ_FILTER_LS_KEY, JSON.stringify(merged)); } catch (_) {}
+          applySavedSolutionFilterForCurrentMember(true);
+        }
         const r2Key = String(data?.geminiApiKey || "").trim();
         if (r2Key) {
           geminiApiKey.value = r2Key;
@@ -1659,6 +1725,19 @@
       });
     }
     loadSharedGeminiConfigFromR2();
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "GLOBAL_MEMBER_CHANGED") {
+        applySavedSolutionFilterForCurrentMember(true);
+        loadSharedGeminiConfigFromR2();
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "dms_current_member" || e.key === "app_user_code" || e.key === "app_user_name") {
+        applySavedSolutionFilterForCurrentMember(true);
+      }
+    });
 
     fileInput.addEventListener("change", async function () {
       const file = fileInput.files[0];
@@ -1955,6 +2034,9 @@
       });
       availableProjects = projects;
       projectCounts = counts;
+      if (activeSolutionProject !== "ALL" && !projects.includes(activeSolutionProject)) {
+        activeSolutionProject = "ALL";
+      }
 
       let html = `
         <button type="button" class="project-tab-btn ${activeSolutionProject === 'ALL' ? 'active' : ''}" data-project="ALL">
@@ -1985,6 +2067,7 @@
         btn.addEventListener("click", () => {
           const proj = btn.getAttribute("data-project");
           activeSolutionProject = proj;
+          saveSolutionFilterForCurrentMember(proj);
           tabsList.querySelectorAll(".project-tab-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           renderTable();
