@@ -5664,8 +5664,13 @@
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <a id="btnOpenHelpdeskWeb" href="http://agatewayi.5svisions.com:7777/helpdesk/tickets" target="_blank"
             class="btn-stats-tool primary" style="padding:6px 14px; font-size:12.5px; text-decoration:none;">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở trên Chatbox AI Helpdesk
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở chi tiết trên Helpdesk
           </a>
+          <button type="button" id="btnOpenHelpdeskTicketsList" onclick="openHelpdeskTicketsListAndCopyId()"
+            class="btn-stats-tool" style="padding:6px 12px; font-size:12.5px;"
+            title="Copy mã Ticket và mở trang Danh sách Tickets để lọc &amp; chỉnh sửa">
+            <i class="fa-solid fa-filter"></i> Copy ID &amp; Mở DS Tickets
+          </button>
           <button type="button" id="btnModalForceCloseTicket" class="btn-stats-tool danger"
             onclick="forceCloseHelpdeskTicketCurrent()" style="display:none; padding:6px 14px; font-size:12.5px;"
             title="Cập nhật trực tiếp trạng thái CLOSED lên hệ thống Helpdesk mà không tốn lượt chat AI">
@@ -7912,9 +7917,51 @@
 
       let currentModalTicketId = null;
 
+      function updateHelpdeskModalOpenLinks(ticketId) {
+        const cleanId = String(ticketId || "").trim().replace(/^#+/, "");
+        const btnOpenWeb = document.getElementById("btnOpenHelpdeskWeb");
+        if (btnOpenWeb) {
+          btnOpenWeb.href = cleanId
+            ? `http://agatewayi.5svisions.com:7777/helpdesk/tickets/${encodeURIComponent(cleanId)}`
+            : "http://agatewayi.5svisions.com:7777/helpdesk/tickets";
+          btnOpenWeb.innerHTML = cleanId
+            ? `<i class="fa-solid fa-arrow-up-right-from-square"></i> Mở Ticket #${escapeHTML(cleanId)} trên Helpdesk`
+            : `<i class="fa-solid fa-arrow-up-right-from-square"></i> Mở trên Chatbox AI Helpdesk`;
+        }
+        const btnOpenList = document.getElementById("btnOpenHelpdeskTicketsList");
+        if (btnOpenList) {
+          btnOpenList.innerHTML = cleanId
+            ? `<i class="fa-solid fa-filter"></i> Copy #${escapeHTML(cleanId)} &amp; Mở DS Tickets`
+            : `<i class="fa-solid fa-filter"></i> Mở DS Tickets`;
+        }
+      }
+
+      window.openHelpdeskTicketsListAndCopyId = function () {
+        const cleanId = String(currentModalTicketId || "").trim().replace(/^#+/, "");
+        if (cleanId) {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(cleanId).catch(() => {});
+            } else {
+              const ta = document.createElement("textarea");
+              ta.value = cleanId;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              ta.remove();
+            }
+          } catch (_) {}
+          showToast(`Đã copy mã ${cleanId}! Dán (Ctrl+V) vào ô ID rồi bấm Apply Filters.`, "fa-filter", 6000);
+        }
+        window.open("http://agatewayi.5svisions.com:7777/helpdesk/tickets", "_blank", "noopener");
+      };
+
       function _renderTicketDetailModalBody(t) {
         if (!t) return;
         currentModalTicketId = t.id;
+        updateHelpdeskModalOpenLinks(t.id);
 
         const modalTitle = document.getElementById("modalTicketTitle");
         if (modalTitle) modalTitle.textContent = `Ticket #${t.id} - ${t.solutionName || t.description || 'Chi tiết'}`;
@@ -8047,6 +8094,8 @@
       window.openTicketDetailModal = async function (ticketId) {
         const modal = document.getElementById("ticketDetailModalBackdrop");
         if (!modal) return;
+        currentModalTicketId = ticketId;
+        updateHelpdeskModalOpenLinks(ticketId);
 
         // Tìm trong cache local trước
         let t = Array.isArray(helpdeskTickets)
